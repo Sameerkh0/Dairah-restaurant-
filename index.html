@@ -654,6 +654,36 @@ if (typeof origOpenBannerItem === "function") {
     toggleClearBtn();
   };
 }
+    /* === SHOP AD WHATSAPP OVERRIDE (PLUG-IN) === */
+const SHOP_WHATSAPP_ADS = {
+  "banner1.jpg": "",
+  "banner2.jpg": "",
+  "banner3.jpg": "",
+  "banner4.jpg": ""
+};
+
+setInterval(() => {
+  document.querySelectorAll(".promo-slide").forEach((slide) => {
+    const imgEl = slide.querySelector("img");
+    const btnEl = slide.querySelector(".promo-cta");
+    if (!imgEl || !btnEl) return;
+
+    const srcName = (imgEl.getAttribute("src") || "").split("?")[0];
+    const rawNum = SHOP_WHATSAPP_ADS[srcName] || "";
+    const cleanNum = rawNum.replace(/[^0-9]/g, "");
+
+    if (cleanNum && !slide.dataset.waAttached) {
+      slide.dataset.waAttached = "1";
+      btnEl.textContent = "💬 Claim Offer →";
+      btnEl.style.background = "#128C7E";
+      slide.onclick = (e) => {
+        e.stopPropagation();
+        const text = encodeURIComponent("Hi, I saw your offer on Dairah App and want to claim it!");
+        window.location.href = `whatsapp://send?phone=${cleanNum}&text=${text}`;
+      };
+    }
+  });
+}, 500);
       
       
   </script>

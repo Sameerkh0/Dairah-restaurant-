@@ -33,7 +33,7 @@ jobs:
           cp ../*.html ../*.jpg ../*.json ../*.js www/ 2>/dev/null || true
           npx cap add android
 
-      - name: Convert Logo to PNG & Configure Permissions
+      - name: Convert Logo to PNG & Configure Live Auto-Update
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
           cd dairah-app
@@ -44,11 +44,19 @@ jobs:
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" \/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" \/>\n    <queries><package android:name="com.whatsapp" \/><package android:name="com.whatsapp.w4b" \/><\/queries>/' $MANIFEST
-          cat << 'EOF' > capacitor.config.json
+          HOST="sameerkh0.github.io"
+          REPO="Dairah-restaurant-"
+          LIVE_URL="https://${HOST}/${REPO}/"
+          cat << EOF > capacitor.config.json
           {
             "appId": "com.dairah.restaurant",
             "appName": "Dairah Restaurant",
-            "webDir": "www"
+            "webDir": "www",
+            "server": {
+              "url": "$LIVE_URL",
+              "cleartext": true,
+              "allowNavigation": ["$HOST", "*.google.com", "wa.me", "https://whatsapp.com"]
+            }
           }
           EOF
           npx cap sync android
@@ -64,4 +72,4 @@ jobs:
         with:
           name: Dairah-Restaurant-App
           path: dairah-app/android/app/build/outputs/apk/debug/app-debug.apk
-
+          

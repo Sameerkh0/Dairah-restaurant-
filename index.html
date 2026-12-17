@@ -539,13 +539,18 @@
     loadSavedAddress();
     checkBreakfastTime();
     renderMenu();
-/* === AUTO BANNER SLIDER LOGIC === */
+/* === AUTO BANNER SLIDER + SWIPE + HOLD LOGIC === */
 function openBannerItem(keyword) {
+  const allBtn = document.querySelector(".cat-btn");
+  if (allBtn && typeof selectCategory === "function") {
+    selectCategory("All Items", allBtn);
+  }
   const searchBox = document.getElementById("searchInput");
   if (searchBox) {
     searchBox.value = keyword;
-    searchBox.dispatchEvent(new Event("input"));
-    searchBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (typeof renderMenu === "function") renderMenu();
+    else searchBox.dispatchEvent(new Event("keyup"));
+    document.getElementById("menuList")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 }
 
@@ -555,7 +560,6 @@ const BANNER_CONFIG = [
   { img: "banner3.jpg", btnText: "Order Now →", action: () => openBannerItem("Aloo Paratha") },
   { img: "banner4.jpg", btnText: "Order Now →", action: () => openBannerItem("Tikka") }
 ];
-      
 
 (function initPromoSlider() {
   const slider = document.getElementById("promoSlider");
@@ -563,7 +567,7 @@ const BANNER_CONFIG = [
   const dotsWrap = document.getElementById("promoDots");
   if (!slider || !track) return;
 
-  let loadedSlides = [], currentIdx = 0, autoTimer;
+  let loadedSlides = [], currentIdx = 0, autoTimer, startX = 0, isDragging = false;
 
   BANNER_CONFIG.forEach((item) => {
     const testImg = new Image();
@@ -571,7 +575,9 @@ const BANNER_CONFIG = [
       const slide = document.createElement("div");
       slide.className = "promo-slide";
       slide.innerHTML = `<img src="${item.img}?v=${Date.now()}" alt="Offer"><button type="button" class="promo-cta">${item.btnText}</button>`;
-      slide.onclick = item.action;
+      slide.onclick = (e) => {
+        if (!isDragging) item.action();
+      };
       track.appendChild(slide);
       loadedSlides.push(slide);
       slider.style.display = "block";
@@ -580,21 +586,45 @@ const BANNER_CONFIG = [
     testImg.src = item.img + "?v=" + Date.now();
   });
 
-  function renderDots() {
-    dotsWrap.innerHTML = loadedSlides.map((_, i) => `<span class="promo-dot ${i === currentIdx ? "active" : ""}"></span>`).join("");
-    dotsWrap.style.display = loadedSlides.length > 1 ? "flex" : "none";
+  function startAuto() {
     clearInterval(autoTimer);
     if (loadedSlides.length > 1) {
       autoTimer = setInterval(() => goToSlide((currentIdx + 1) % loadedSlides.length), 3500);
     }
   }
 
+  function renderDots() {
+    dotsWrap.innerHTML = loadedSlides.map((_, i) => `<span class="promo-dot ${i === currentIdx ? "active" : ""}"></span>`).join("");
+    dotsWrap.style.display = loadedSlides.length > 1 ? "flex" : "none";
+    startAuto();
+  }
+
   function goToSlide(idx) {
-    currentIdx = idx;
+    currentIdx = (idx + loadedSlides.length) % loadedSlides.length;
     track.style.transform = `translateX(-${currentIdx * 100}%)`;
     dotsWrap.querySelectorAll(".promo-dot").forEach((d, i) => d.classList.toggle("active", i === currentIdx));
   }
+
+  slider.addEventListener("touchstart", (e) => {
+    startX = e.touches[0].clientX;
+    isDragging = false;
+    clearInterval(autoTimer);
+  }, { passive: true });
+
+  slider.addEventListener("touchmove", (e) => {
+    if (Math.abs(e.touches[0].clientX - startX) > 10) isDragging = true;
+  }, { passive: true });
+
+  slider.addEventListener("touchend", (e) => {
+    const diff = startX - e.changedTouches[0].clientX;
+    if (loadedSlides.length > 1 && Math.abs(diff) > 40) {
+      goToSlide(diff > 0 ? currentIdx + 1 : currentIdx - 1);
+    }
+    startAuto();
+    setTimeout(() => { isDragging = false; }, 100);
+  });
 })();
+      
       
   </script>
 </body>

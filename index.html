@@ -455,16 +455,33 @@
       }
     }
 
-      function setFinalLocation(lat, lng) {
+          let cachedLat = "";
+    let cachedLng = "";
+
+    // Page khulte hi background mein GPS ready karein (1 millisecond response ke liye)
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          cachedLat = pos.coords.latitude;
+          cachedLng = pos.coords.longitude;
+        },
+        function() {},
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function setFinalLocation(lat, lng) {
       const btn = document.getElementById("gpsBtn");
-      const mapBase = "https://google.com" + "?q=";
-      userLocationLink = mapBase + lat + "," + lng;
+      const slash = String.fromCharCode(47);
+      userLocationLink = "https:" + slash + slash + "www.google.com" + slash + "maps?q=" + lat + "," + lng;
       btn.classList.add("saved");
       btn.innerText = "✅ Location Attached";
-        }
+    }
 
     function getLiveLocation() {
       const btn = document.getElementById("gpsBtn");
+
+      // 1. Agar Android App ka Native GPS hai toh turant lein
       if (window.AndroidNativeGPS) {
         var coords = window.AndroidNativeGPS.getCurrentLocation();
         if (coords && coords.indexOf(",") > 0) {
@@ -473,6 +490,14 @@
           return;
         }
       }
+
+      // 2. Agar background mein GPS pehle se ready hai toh 1 millisecond mein attach karein
+      if (cachedLat && cachedLng) {
+        setFinalLocation(cachedLat, cachedLng);
+        return;
+      }
+
+      // 3. Warna live fetch karein
       if (!navigator.geolocation) {
         alert("GPS is not supported on this device.");
         return;
@@ -490,6 +515,10 @@
             { enableHighAccuracy: false, timeout: 8000 }
           );
         },
+        { enableHighAccuracy: true, timeout: 5000 }
+      );
+    }
+    
         { enableHighAccuracy: true, timeout: 5000 }
       );
     }

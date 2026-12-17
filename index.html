@@ -3,154 +3,205 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Dairah Restaurant - Deira, Dubai</title>
+  <title>Dairah Restaurant - Home Delivery</title>
   <style>
-    :root {
-      --primary: #1b6b43;
-      --primary-dark: #134e31;
-      --primary-light: #e8f3ed;
-      --bg: #f6f8f7;
-      --card: #ffffff;
-      --text: #1c2420;
-      --muted: #66756d;
-      --border: #dfe7e3;
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    body { background: #12090b; color: #ffffff; padding-bottom: 85px; }
 
-    .header { background: linear-gradient(180deg, #e5f2eb 0%, #f6f8f7 100%); padding: 16px; border-bottom: 1px solid var(--border); }
-    .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .logo-circle { width: 46px; height: 46px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); }
-    .small-logo { width: 36px; height: 36px; font-size: 10px; }
-    .brand-info h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
-    .brand-meta { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    /* Splash Screen with logo.jpg */
+    #splashScreen {
+      position: fixed; inset: 0; background: radial-gradient(circle at center, #2b1218 0%, #12090b 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 9999; pointer-events: none; animation: fadeOutSplash 0.6s ease 1.8s forwards;
+    }
+    @keyframes fadeOutSplash { to { opacity: 0; visibility: hidden; } }
+    .splash-logo {
+      width: 140px; height: 140px; border-radius: 50%; object-fit: cover;
+      border: 4px solid #f5b942; box-shadow: 0 8px 30px rgba(245, 185, 66, 0.35);
+    }
+    #splashScreen h2 { margin-top: 16px; color: #f5b942; font-size: 24px; letter-spacing: 0.5px; }
+    #splashScreen p { color: #f8bbd0; font-size: 13px; margin-top: 4px; }
 
-    .search-box { position: relative; }
-    .search-box input { width: 100%; padding: 11px 38px 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: #fff; font-size: 14px; outline: none; }
-    .search-box span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    /* Top Header (Side Corner Logo + Search + Cart) */
+    .top-header {
+      position: sticky; top: 0; z-index: 100; background: #180d10;
+      border-bottom: 1px solid #3a2227; padding: 10px 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .header-logo {
+      width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+      border: 1.5px solid #f5b942; flex-shrink: 0;
+    }
+    .search-box {
+      flex: 1; display: flex; align-items: center; background: #231518;
+      border: 1px solid #3a2227; border-radius: 22px; padding: 8px 14px; gap: 8px;
+    }
+    .search-box input {
+      width: 100%; background: transparent; border: none; color: #fff; font-size: 14px; outline: none;
+    }
+    .cart-trolley-btn {
+      position: relative; background: #231518; border: 1px solid #3a2227;
+      border-radius: 12px; width: 44px; height: 42px; display: flex;
+      align-items: center; justify-content: center; font-size: 20px;
+      cursor: pointer; flex-shrink: 0; color: #fff;
+    }
+    .cart-badge {
+      position: absolute; top: -6px; right: -6px; background: #e91e63; color: #fff;
+      font-size: 11px; font-weight: 800; min-width: 20px; height: 20px;
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      padding: 0 5px; border: 1.5px solid #180d10;
+    }
 
-    .status-banner { margin: 12px 16px 6px; background: var(--primary-light); border: 1px solid #c3dfd0; color: var(--primary-dark); padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    /* Breakfast Timing Banner */
+    .timing-strip {
+      background: #231518; border-bottom: 1px solid #3a2227; color: #f5b942;
+      text-align: center; font-size: 12px; font-weight: 700; padding: 7px 10px;
+    }
 
-    .categories { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; }
-    .categories::-webkit-scrollbar { display: none; }
-    .cat-btn { padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-    .cat-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    /* Category Bar */
+    .cat-bar {
+      display: flex; gap: 10px; overflow-x: auto; padding: 12px 14px;
+      background: #12090b; scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      flex: 0 0 auto; background: #231518; color: #eee; border: 1px solid #3a2227;
+      padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .cat-btn.active { background: #e91e63; border-color: #e91e63; color: #fff; }
 
-    .menu-list { padding: 6px 16px; display: flex; flex-direction: column; gap: 12px; }
-    .item-card { background: var(--card); border-radius: 14px; padding: 14px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .item-info h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-    .item-info p { font-size: 12.5px; color: var(--muted); line-height: 1.35; margin-bottom: 8px; }
-    .price-row { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--primary-dark); }
-    .rating { font-size: 12px; color: #d97706; font-weight: 600; }
+    /* Container & Dish Cards */
+    .container { max-width: 540px; margin: 0 auto; padding: 10px 14px; }
+    .dish-card {
+      background: #231518; border-radius: 14px; border: 1px solid #3a2227;
+      margin-bottom: 12px; overflow: hidden; display: flex; align-items: center;
+      padding: 10px; gap: 12px; transition: all 0.2s ease;
+    }
+    .dish-banner-img {
+      width: 78px; height: 78px; border-radius: 10px; object-fit: cover;
+      flex-shrink: 0; cursor: pointer; background: #180d10;
+    }
+    .dish-body { flex: 1; min-width: 0; }
+    .dish-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: #fff; cursor: pointer; }
+    .variant-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+    }
+    .variant-row:last-child { margin-bottom: 0; }
+    .variant-info { display: flex; flex-direction: column; }
+    .variant-label { font-size: 12px; color: #ccc; }
+    .variant-price { font-size: 14px; font-weight: 700; color: #f5b942; }
 
-    .add-btn { background: var(--primary); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .qty-control { display: flex; align-items: center; gap: 8px; background: var(--primary-light); border: 1px solid var(--primary); border-radius: 8px; padding: 4px 8px; }
-    .qty-control button { background: none; border: none; color: var(--primary); font-size: 16px; font-weight: 800; width: 22px; cursor: pointer; }
-    .qty-control span { font-size: 13px; font-weight: 700; min-width: 14px; text-align: center; }
+    /* Tap to Expand Card */
+    .dish-card.expanded {
+      flex-direction: column; align-items: stretch; padding: 0;
+      border: 1px solid #f5b942; position: sticky; top: 64px; z-index: 50;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+    }
+    .dish-card.expanded .dish-banner-img { width: 100%; height: auto; max-height: 260px; border-radius: 0; }
+    .dish-card.expanded .dish-body { padding: 14px 16px 16px; }
+    .dish-card.expanded .dish-title { font-size: 19px; margin-bottom: 10px; }
+    .dish-card.expanded .variant-row {
+      background: #2e1b1f; border: 1px solid #45282e; border-radius: 10px;
+      padding: 10px 14px; margin-bottom: 8px;
+    }
+    .dish-card.expanded .variant-info { flex-direction: row; align-items: center; gap: 14px; }
 
-    .floating-cart { position: fixed; bottom: 14px; left: 16px; right: 16px; background: var(--primary); color: #fff; padding: 14px 18px; border-radius: 14px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 6px 18px rgba(27, 107, 67, 0.3); cursor: pointer; z-index: 100; }
-    .floating-cart.show { display: flex; }
-    .floating-cart strong { font-size: 14px; }
+    .add-btn {
+      background: transparent; color: #ff6090; border: 1px solid #d81b60;
+      border-radius: 8px; padding: 6px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .qty-box {
+      display: flex; align-items: center; gap: 10px; background: #d81b60;
+      border-radius: 8px; padding: 4px 10px;
+    }
+    .qty-box button { background: none; border: none; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .qty-box span { font-size: 14px; font-weight: 700; color: #fff; }
 
-    .cart-screen { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 200; overflow-y: auto; padding-bottom: 30px; }
-    .cart-screen.open { display: block; }
-    .cart-header { background: #fff; padding: 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
-    .back-btn { background: none; border: none; font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; color: var(--text); }
-
-    .section-card { background: #fff; margin: 12px 16px; padding: 14px; border-radius: 14px; border: 1px solid var(--border); }
-    .section-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
-    .sub-note { font-weight: 400; color: var(--muted); font-size: 12px; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .input-group label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    .input-group input { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
-    .gps-btn { width: 100%; margin-top: 10px; padding: 10px; background: var(--primary-light); color: var(--primary); border: 1px solid #b8d8c7; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
-
-    .cart-item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    /* Cart & Checkout Page */
+    .checkout-header {
+      position: sticky; top: 0; z-index: 100; background: #180d10;
+      border-bottom: 1px solid #3a2227; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .back-btn {
+      background: none; border: none; color: #fff; font-size: 15px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
+    }
+    .checkout-title { font-size: 16px; font-weight: 700; color: #fff; }
+    .card-box {
+      background: #231518; padding: 16px; border-radius: 14px;
+      border: 1px solid #3a2227; margin-bottom: 14px;
+    }
+    .card-box h2 { font-size: 17px; margin-bottom: 12px; color: #f5b942; }
+    .cart-item-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid #3a2227; gap: 10px;
+    }
     .cart-item-row:last-child { border-bottom: none; }
-    .cart-item-name { font-size: 14px; font-weight: 700; }
-    .cart-item-price { font-size: 13px; color: var(--primary-dark); font-weight: 600; }
-    .bill-row { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 6px; color: var(--muted); }
-    .bill-total { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; color: var(--text); padding-top: 8px; border-top: 1px dashed var(--border); margin-top: 6px; }
 
-    .pay-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .pay-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 8px; text-align: center; font-size: 12.5px; font-weight: 700; cursor: pointer; background: #fff; }
-    .pay-icon { font-size: 20px; margin-bottom: 4px; }
-    .pay-card.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
+    .bill-box { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #3a2227; }
+    .bill-line { display: flex; justify-content: space-between; font-size: 13.5px; color: #ccc; margin-bottom: 6px; }
+    .bill-grand { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; color: #f5b942; padding-top: 6px; border-top: 1px solid #3a2227; }
 
-    .whatsapp-btn { width: calc(100% - 32px); margin: 14px 16px 0; padding: 15px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .addr-tabs { display: flex; border-bottom: 1px solid #3a2227; margin-bottom: 12px; }
+    .addr-tab { flex: 1; text-align: center; padding: 8px; cursor: pointer; font-size: 13.5px; }
+    .saved-addr-card { background: #170d0f; padding: 12px; border-radius: 10px; border: 1px solid #3a2227; }
+    .saved-badge { background: #2e7d32; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+    .edit-addr-btn { background: #231518; color: #f5b942; border: 1px solid #f5b942; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .form-group { margin-bottom: 10px; }
+    .form-group input {
+      width: 100%; padding: 12px; border: 1px solid #3a2227; border-radius: 10px;
+      font-size: 14px; outline: none; background: #170d0f; color: #fff;
+    }
+    .save-check-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #ccc; margin-bottom: 12px; cursor: pointer; }
+    .loc-btn {
+      width: 100%; padding: 12px; background: #d81b60; color: #fff; border: none;
+      border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .loc-btn.saved { background: #2e7d32; }
+    #locStatus { display: block; margin-top: 6px; font-size: 12px; color: #81c784; text-align: center; }
+
+    /* Payment Options (COD & Tap to Card) */
+    .pay-options { display: flex; gap: 10px; }
+    .pay-btn {
+      flex: 1; padding: 14px 8px; border: 1.5px solid #3a2227; border-radius: 10px;
+      background: #170d0f; color: #ddd; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .pay-btn.active { border-color: #d81b60; background: #2e141c; color: #fff; }
+    #cardTapNote {
+      display: none; margin-top: 10px; padding: 10px; border-radius: 8px;
+      background: #170d0f; border: 1px dashed #f5b942; color: #f5b942;
+      font-size: 12.5px; text-align: center;
+    }
+
+    /* Bottom Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; width: 100%; background: #180d10;
+      border-top: 2px solid #f5b942; padding: 10px 14px; z-index: 90;
+    }
+    .bar-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 8px; color: #f5b942; }
+    .place-btn {
+      width: 100%; background: #2e7d32; color: #fff; border: none; padding: 13px;
+      border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
-  <div id="homeScreen">
-    <div class="header">
-      <div class="brand-row">
-        <div class="logo-circle">DAIRAH</div>
-        <div class="brand-info">
-          <h1>DAIRAH RESTAURANT</h1>
-          <div class="brand-meta">
-            <span>📍 Deira, Dubai</span> • <span>🕒 30–40 mins</span> • <span>Delivery</span>
-          </div>
-        </div>
-      </div>
-      <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Search for breakfast, biryani, grills..." oninput="renderMenu()" />
-        <span>🔍</span>
-      </div>
-    </div>
-
-    <div class="status-banner" id="timeBanner">
-      🍱 Breakfast Special (3 AM - 11 AM) Active Now
-    </div>
-
-    <div class="categories" id="categoryBar">
-      <button class="cat-btn active" onclick="selectCategory('Breakfast', this)">Breakfast (3 AM - 11 AM)</button>
-      <button class="cat-btn" onclick="selectCategory('Main Course', this)">Main Course</button>
-      <button class="cat-btn" onclick="selectCategory('Grills & Kebabs', this)">Grills & Kebabs</button>
-      <button class="cat-btn" onclick="selectCategory('Biryani', this)">Biryani</button>
-      <button class="cat-btn" onclick="selectCategory('Drinks & Desserts', this)">Drinks & Desserts</button>
-    </div>
-
-    <div class="menu-list" id="menuList"></div>
-
-    <div class="floating-cart" id="floatingCart" onclick="openCart()">
-      <strong id="cartSummaryText">🛒 0 Items | AED 0</strong>
-      <strong>View Cart →</strong>
-    </div>
+  <!-- SPLASH SCREEN -->
+  <div id="splashScreen">
+    <img src="logo.jpg" alt="Dairah Restaurant Logo" class="splash-logo" />
+    <h2>Dairah Restaurant</h2>
+    <p>Deira, Dubai • Fast Home Delivery</p>
   </div>
 
-  <div class="cart-screen" id="cartScreen">
-    <div class="cart-header">
-      <button class="back-btn" onclick="closeCart()">← Your Cart</button>
-      <div class="logo-circle small-logo">DAIRAH</div>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">📍 Delivery Address <span class="sub-note">(Deira, Dubai)</span></div>
-      <div class="form-grid">
-        <div class="input-group">
-          <label>Name:</label>
-          <input type="text" id="custName" placeholder="Ahmed Khan" />
-        </div>
-        <div class="input-group">
-          <label>Phone:</label>
-          <input type="tel" id="custPhone" placeholder="+971 50 123 4567" />
-        </div>
+  <!-- SCREEN 1: HOME MENU PAGE -->
+  <div id="menuPageView">
+    <div class="top-header">
+      <img src="logo.jpg" alt="Dairah Restaurant" class="header-logo" />
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="dishSearchInput" placeholder="Search dishes..." oninput="handleDishSearch()" />
       </div>
-      <div class="input-group">
-        <label>Flat/Room/Building No:</label>
-        <input type="text" id="custAddress" placeholder="Al Fahad Bldg, Flat 302" />
-      </div>
-      <button class="gps-btn" id="gpsBtn" onclick="getLiveLocation()">📍 Share Live GPS Location</button>
-    </div>
-
-    <div class="section-card" id="cartItemsContainer"></div>
-
-    <div class="section-card">
-      <div class="bill-row"><span>Subtotal:</span><span id="subTotalText">AED 0</span></div>
-      <div class="bill-row"><span>Delivery Fee:</span><span>AED 5</span></div>
-      <div class="bill-total"><span>Grand Total:</span><span id="grandTotalText">AED 5</span></div>
-    </div>
-
-    <div class="section-card">
-                                                      
+      

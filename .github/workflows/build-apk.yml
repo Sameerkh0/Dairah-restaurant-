@@ -27,18 +27,19 @@ jobs:
         run: |
           mkdir dairah-app && cd dairah-app
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "Dairah Restaurant" "com.dairah.restaurant" --web-dir=www
           mkdir www
           echo '<html><head><meta http-equiv="refresh" content="0;url=https://github.io" /></head><body></body></html>' > www/index.html
           npx cap add android
 
-      - name: Set App Icon & Permissions (GPS + WhatsApp)
+      - name: Convert Logo to PNG & Configure Permissions
         run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick
           cd dairah-app
           for dir in android/app/src/main/res/mipmap-*; do
-            cp ../logo.jpg "$dir/ic_launcher.png"
-            cp ../logo.jpg "$dir/ic_launcher_round.png"
+            convert ../logo.jpg -resize 192x192 "$dir/ic_launcher.png"
+            convert ../logo.jpg -resize 192x192 "$dir/ic_launcher_round.png"
           done
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           MANIFEST="android/app/src/main/AndroidManifest.xml"

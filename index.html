@@ -120,7 +120,16 @@
     .item-card.expanded h3 { font-size: 18px; }
     .variant-box { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
     .item-card.expanded .variant-box { background: var(--primary-light); border: 1px solid #bfe0ca; border-radius: 10px; padding: 10px 14px; margin-top: 10px; }
-    
+/* === PROMO BANNER SLIDER === */
+.promo-slider { margin: 12px 16px 4px; position: relative; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: none; }
+.promo-track { display: flex; transition: transform 0.4s ease-in-out; }
+.promo-slide { min-width: 100%; position: relative; cursor: pointer; }
+.promo-slide img { width: 100%; height: 145px; object-fit: cover; display: block; }
+.promo-cta { position: absolute; bottom: 12px; left: 14px; background: var(--primary); color: #fff; border: none; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.3); cursor: pointer; }
+.promo-dots { position: absolute; bottom: 8px; right: 12px; display: flex; gap: 5px; background: rgba(0,0,0,0.35); padding: 4px 8px; border-radius: 12px; }
+.promo-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.5); transition: 0.3s; }
+.promo-dot.active { width: 16px; border-radius: 4px; background: #fff; }
+  
   </style>
 </head>
 <body>
@@ -147,7 +156,11 @@
         <span>🔍</span>
       </div>
     </div>
-
+    <div class="promo-slider" id="promoSlider">
+    <div class="promo-track" id="promoTrack"></div>
+    <div class="promo-dots" id="promoDots"></div>
+    </div>
+    
     <div class="status-banner" id="timeBanner">
       🍱 Breakfast Special (3 AM - 11 AM) Active Now
     </div>
@@ -526,6 +539,53 @@
     loadSavedAddress();
     checkBreakfastTime();
     renderMenu();
+/* === AUTO BANNER SLIDER LOGIC === */
+const BANNER_CONFIG = [
+  { img: "banner1.jpg", btnText: "Order Now →", action: () => window.scrollTo({ top: 320, behavior: "smooth" }) },
+  { img: "banner2.jpg", btnText: "Order Now →", action: () => window.scrollTo({ top: 320, behavior: "smooth" }) },
+  { img: "banner3.jpg", btnText: "Order Now →", action: () => window.scrollTo({ top: 320, behavior: "smooth" }) },
+  { img: "banner4.jpg", btnText: "Order Now →", action: () => window.scrollTo({ top: 320, behavior: "smooth" }) }
+];
+
+(function initPromoSlider() {
+  const slider = document.getElementById("promoSlider");
+  const track = document.getElementById("promoTrack");
+  const dotsWrap = document.getElementById("promoDots");
+  if (!slider || !track) return;
+
+  let loadedSlides = [], currentIdx = 0, autoTimer;
+
+  BANNER_CONFIG.forEach((item) => {
+    const testImg = new Image();
+    testImg.onload = () => {
+      const slide = document.createElement("div");
+      slide.className = "promo-slide";
+      slide.innerHTML = `<img src="${item.img}?v=${Date.now()}" alt="Offer"><button type="button" class="promo-cta">${item.btnText}</button>`;
+      slide.onclick = item.action;
+      track.appendChild(slide);
+      loadedSlides.push(slide);
+      slider.style.display = "block";
+      renderDots();
+    };
+    testImg.src = item.img + "?v=" + Date.now();
+  });
+
+  function renderDots() {
+    dotsWrap.innerHTML = loadedSlides.map((_, i) => `<span class="promo-dot ${i === currentIdx ? "active" : ""}"></span>`).join("");
+    dotsWrap.style.display = loadedSlides.length > 1 ? "flex" : "none";
+    clearInterval(autoTimer);
+    if (loadedSlides.length > 1) {
+      autoTimer = setInterval(() => goToSlide((currentIdx + 1) % loadedSlides.length), 3500);
+    }
+  }
+
+  function goToSlide(idx) {
+    currentIdx = idx;
+    track.style.transform = `translateX(-${currentIdx * 100}%)`;
+    dotsWrap.querySelectorAll(".promo-dot").forEach((d, i) => d.classList.toggle("active", i === currentIdx));
+  }
+})();
+      
   </script>
 </body>
 </html>

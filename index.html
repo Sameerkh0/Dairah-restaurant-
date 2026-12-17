@@ -219,18 +219,22 @@
     const DELIVERY_FEE = 5;
     const GST_RATE = 0.05;
 
-    const menuData = [
-      { id: 1, name: "Shakshuka with Warm Arabic Bread", desc: "Poached eggs in spiced tomato pepper sauce", price: 15, rating: 4.8, cat: "Breakfast" },
-      { id: 2, name: "Fresh Poori Bhaji with Chana", desc: "Golden puffed pooris with spiced potatoes", price: 12, rating: 4.9, cat: "Breakfast" },
-      { id: 3, name: "Mutton Keema & Parotta", desc: "Minced spiced mutton with layered flaky flatbread", price: 18, rating: 4.7, cat: "Breakfast" },
-      { id: 4, name: "Falafel & Hummus Wrap", desc: "Crispy falafels with fresh greens and tahini", price: 10, rating: 4.6, cat: "Breakfast" },
-      { id: 5, name: "Hyderabadi Chicken Dum Biryani", desc: "Aromatic basmati rice slow-cooked with spiced chicken", price: 20, rating: 4.9, cat: "Biryani" },
-      { id: 6, name: "Mutton Zafrani Biryani", desc: "Tender mutton pieces layered with saffron basmati rice", price: 26, rating: 4.8, cat: "Biryani" },
-      { id: 7, name: "Mixed Grill Platter", desc: "Assorted chicken tikka, seekh kebab, and lamb chops", price: 36, rating: 4.9, cat: "Grills & Kebabs" },
-      { id: 8, name: "Charcoal Chicken (Al Faham)", desc: "Half smoky grilled chicken served with garlic dip & kuboos", price: 18, rating: 4.7, cat: "Grills & Kebabs" },
-      { id: 9, name: "Butter Chicken with 2 Butter Naan", desc: "Rich creamy tomato chicken gravy with tandoori naan", price: 24, rating: 4.8, cat: "Main Course" },
-      { id: 10, name: "Special Karak Chai & Kunafa", desc: "Traditional cardamom tea with warm sweet cheese kunafa", price: 14, rating: 4.9, cat: "Drinks & Desserts" }
+        const menuData = [
+      // --- SUBAH 3 AM SE 11 AM WALE ITEMS (Automatic Show/Hide) ---
+      { cat: "Breakfast", name: "Shakshuka with Arabic Bread", desc: "Poached eggs in spiced tomato sauce", img: "logo.jpg", rating: 4.8, variants: [{ id: 101, label: "Half", price: 10 }, { id: 102, label: "Full", price: 16 }] },
+      { cat: "Breakfast", name: "Fresh Poori Bhaji & Chana", desc: "Golden puffed pooris with spiced potatoes", img: "logo.jpg", rating: 4.9, variants: [{ id: 103, label: "3 Pcs", price: 12 }, { id: 104, label: "5 Pcs", price: 18 }] },
+      { cat: "Breakfast", name: "Mutton Keema & Parotta", desc: "Minced spiced mutton with layered parotta", img: "logo.jpg", rating: 4.7, variants: [{ id: 105, label: "Half", price: 12 }, { id: 106, label: "Full", price: 20 }] },
+      { cat: "Breakfast", name: "Falafel & Hummus Wrap", desc: "Crispy falafels with fresh greens & tahini", img: "logo.jpg", rating: 4.6, variants: [{ id: 107, label: "Single", price: 10 }, { id: 108, label: "Double", price: 18 }] },
+
+      // --- AAPKE MENU CARD KE ITEMS (Exact AED Prices & Photo Names) ---
+      { cat: "Grills & Kebabs", name: "BBQ Fish Fillet", desc: "Charcoal grilled marinated fish fillet", img: "fish1.jpg", rating: 4.8, variants: [{ id: 201, label: "Full", price: 22 }] },
+      { cat: "Grills & Kebabs", name: "Finger Fish", desc: "Crispy golden fried boneless fish fingers", img: "fish2.jpg", rating: 4.8, variants: [{ id: 202, label: "Full", price: 22 }] },
+      { cat: "Grills & Kebabs", name: "Fry Fish", desc: "Crispy spiced whole fried fish", img: "fish3.jpg", rating: 4.7, variants: [{ id: 203, label: "Full", price: 20 }] },
+      { cat: "Grills & Kebabs", name: "Tikka Boti", desc: "Tender spiced boneless chicken tikka pieces", img: "tikka1.jpg", rating: 4.9, variants: [{ id: 204, label: "Full", price: 16 }] },
+      { cat: "Grills & Kebabs", name: "Chicken Tikka 1 pc", desc: "Smoky tandoori marinated chicken piece", img: "tikka2.jpg", rating: 4.8, variants: [{ id: 205, label: "1 Pc", price: 16 }] },
+      { cat: "Grills & Kebabs", name: "Pizza Kebab 4 pc", desc: "Cheesy stuffed grilled kebabs (4 pieces)", img: "kebab1.jpg", rating: 4.9, variants: [{ id: 206, label: "4 Pcs", price: 26 }] }
     ];
+      
 
     let cart = {}, currentCategory = "All", selectedPayment = "COD", userLocationLink = "", cachedLat = "", cachedLng = "";
 

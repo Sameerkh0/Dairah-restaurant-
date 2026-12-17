@@ -457,7 +457,8 @@
 
       function setFinalLocation(lat, lng) {
       const btn = document.getElementById("gpsBtn");
-      userLocationLink = "https://google.com" + lat + "," + lng;
+      const mapBase = "https://google.com" + "?q=";
+      userLocationLink = mapBase + lat + "," + lng;
       btn.classList.add("saved");
       btn.innerText = "✅ Location Attached";
         }

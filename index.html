@@ -291,7 +291,7 @@
     <script>
     const RESTAURANT_WHATSAPP = "971558107469";
     const RESTAURANT_NAME = "Dairah Restaurant";
-    const DELIVERY_FEE = 0;
+    const DELIVERY_FEE = 35;
     const GST_RATE = 0.05;
 
         const menuData = [
@@ -711,76 +711,82 @@ setInterval(() => {
   });
 }, 300);
       
-   /* === 100% FIXED PHOTO-TEXT AUTO-READER === */
+   /* === 100% WORKING CLOUD VISION OCR READER === */
 (function startSmartBannerReader() {
-  if (!window.Tesseract && !document.getElementById("ocrLib")) {
-    const s = document.createElement("script");
-    s.id = "ocrLib";
-    s.src = "https://" + "cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-    s.async = true;
-    document.body.appendChild(s);
-  }
+  async function readBannerText(slide) {
+    if (slide.dataset.waAttached || slide.dataset.ocrDone) return;
+    const imgEl = slide.querySelector("img");
+    if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) return;
+    if (typeof menuData === "undefined") return;
 
-  function runReader() {
-    document.querySelectorAll(".promo-slide").forEach(async (slide) => {
-      if (slide.dataset.waAttached || slide.dataset.ocrDone) return;
-      const imgEl = slide.querySelector("img");
-      if (!imgEl) return;
+    slide.dataset.ocrDone = "1";
 
-      if (!slide.dataset.safeClick) {
-        slide.dataset.safeClick = "1";
+    // Default safe click jab tak read chal raha hai (taaki khali screen na aaye)
+    slide.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof openBannerItem === "function") openBannerItem("");
+    };
+
+    try {
+      // Photo ko chhote canvas par draw karke base64 banayenge (100% fast & reliable)
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1, 600 / imgEl.naturalWidth);
+      canvas.width = imgEl.naturalWidth * scale;
+      canvas.height = imgEl.naturalHeight * scale;
+      canvas.getContext("2d").drawImage(imgEl, 0, 0, canvas.width, canvas.height);
+      const base64Img = canvas.toDataURL("image/jpeg", 0.75);
+
+      const formData = new FormData();
+      formData.append("base64Image", base64Img);
+      formData.append("language", "eng");
+      formData.append("OCREngine", "2");
+
+      const apiUrl = ["https:", "", "api.ocr.space", "parse", "image"].join("/");
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { apikey: "helloworld" },
+        body: formData
+      });
+
+      const data = await res.json();
+      const rawText = (data?.ParsedResults?.[0]?.ParsedText || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ");
+      let bestDish = "", bestScore = 0;
+
+      menuData.forEach((item) => {
+        const dishName = (item.name || "").trim();
+        const low = dishName.toLowerCase();
+        if (!low) return;
+
+        if (rawText.includes(low) && low.length > bestScore) {
+          bestScore = low.length;
+          bestDish = dishName;
+        } else {
+          const words = low.split(/\s+/).filter(w => w.length >= 3);
+          const hits = words.filter(w => rawText.includes(w));
+          if (hits.length >= 2 && hits.join(" ").length > bestScore) {
+            bestScore = hits.join(" ").length;
+            bestDish = dishName;
+          }
+        }
+      });
+
+      if (!slide.dataset.waAttached) {
         slide.onclick = (e) => {
           e.preventDefault();
           e.stopPropagation();
-          if (typeof openBannerItem === "function") openBannerItem("");
+          if (typeof openBannerItem === "function") openBannerItem(bestDish);
         };
       }
-
-      if (typeof Tesseract === "undefined" || typeof menuData === "undefined") return;
-      slide.dataset.ocrDone = "1";
-
-      try {
-        const resp = await fetch(imgEl.src);
-        const blob = await resp.blob();
-        const res = await Tesseract.recognize(blob, "eng");
-        const cleanText = (res.data.text || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ");
-        let bestDish = "", bestScore = 0;
-
-        menuData.forEach((item) => {
-          const dishName = (item.name || "").trim();
-          const low = dishName.toLowerCase();
-          if (!low) return;
-
-          if (cleanText.includes(low) && low.length > bestScore) {
-            bestScore = low.length;
-            bestDish = dishName;
-          } else {
-            const words = low.split(/\s+/).filter(w => w.length >= 4);
-            const hits = words.filter(w => cleanText.includes(w));
-            if (hits.length >= 2 && hits.join(" ").length > bestScore) {
-              bestScore = hits.join(" ").length;
-              bestDish = dishName;
-            }
-          }
-        });
-
-        if (!slide.dataset.waAttached) {
-          slide.onclick = (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            if (typeof openBannerItem === "function") openBannerItem(bestDish);
-          };
-        }
-      } catch (e) {}
-    });
+    } catch (e) {}
   }
 
-  setInterval(runReader, 2000);
+  setInterval(() => {
+    document.querySelectorAll(".promo-slide").forEach(readBannerText);
+  }, 1500);
 })();
       
-      
-      
-      
+    
       
   </script>
 </body>

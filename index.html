@@ -328,7 +328,7 @@
                   <span class="rating" style="flex-shrink:0;">★ ${item.rating}</span>
                 </div>
                 <p style="margin:4px 0 2px;">${item.desc}</p>
-                ${variantsHtml}
+                       ${variantsHtml}
               </div>
             </div>`;
         });
@@ -344,16 +344,28 @@
     function updateCartUI() {
       let totalItems = 0, subTotal = 0;
       const container = document.getElementById("cartItemsContainer");
-      container.innerHTML = "";
+      if (container) container.innerHTML = "";
       Object.keys(cart).forEach(id => {
         const item = findVariant(id), qty = cart[id];
         if (!item) return;
         totalItems += qty; subTotal += item.price * qty;
-        container.innerHTML += `<div class="cart-item-row"><div><div style="font-size:14px;font-weight:700;">${item.dishName} (${item.label})</div><div style="font-size:13px;color:var(--primary-dark);font-weight:600;">AED ${item.price * qty}</div></div><div class="qty-control"><button onclick="updateQty(${id}, -1)">−</button><span>${qty}</span><button onclick="updateQty(${id}, 1)">+</button></div></div>`;
+        if (container) {
+          container.innerHTML += `<div class="cart-item-row"><div><div style="font-size:14px;font-weight:700;">${item.dishName} (${item.label})</div><div style="font-size:13px;color:var(--primary-dark);font-weight:600;">AED ${item.price * qty}</div></div><div class="qty-control"><button onclick="updateQty(${id}, -1)">−</button><span>${qty}</span><button onclick="updateQty(${id}, 1)">+</button></div></div>`;
+        }
       });
+
       const bar = document.getElementById("floatingCart");
-      if (totalItems > 0) { bar.classList.add("show"); document.getElementById("cartSummaryText").innerText = `🛒 ${totalItems} Item${totalItems > 1 ? 's' : ''} | AED ${subTotal}`; }
-      else { bar.classList.remove("show"); closeCart(); }
+      if (bar) {
+        if (totalItems > 0) {
+          bar.style.display = "flex";
+          bar.classList.add("show");
+          document.getElementById("cartSummaryText").innerText = `🛒 ${totalItems} Item${totalItems > 1 ? 's' : ''} | AED ${subTotal}`;
+        } else {
+          bar.style.display = "none";
+          bar.classList.remove("show");
+          closeCart();
+        }
+      }
 
       const gst = Math.round(subTotal * GST_RATE), del = subTotal > 0 ? DELIVERY_FEE : 0, grand = subTotal + gst + del;
       document.getElementById("subTotalText").innerText = `AED ${subTotal}`;
@@ -362,6 +374,7 @@
       document.getElementById("grandTotalText").innerText = `AED ${grand}`;
       document.getElementById("placeOrderBtn").innerText = `✅ Place Order (AED ${grand})`;
     }
+
       
 
     function updateCartUI() {

@@ -1,0 +1,23 @@
+{
+  "name": "Dairah Restaurant",
+  "short_name": "Dairah",
+  "description": "Dairah Restaurant - Fast Home Delivery in Deira, Dubai",
+  "start_url": "/Dairah-restaurant-/",
+  "scope": "/Dairah-restaurant-/",
+  "display": "standalone",
+  "background_color": "#f6f8f7",
+  "theme_color": "#156634",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

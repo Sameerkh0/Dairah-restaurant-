@@ -316,8 +316,10 @@
           const safeName = item.name.replace(/'/g, "\\'");
           let variantsHtml = "";
 
-          if (item.variants && item.variants.length > 0) {
-            item.variants.forEach(v => {
+                    if (item.variants && item.variants.length > 0) {
+            const visibleVariants = isExpanded ? item.variants : [item.variants[item.variants.length - 1]];
+
+            visibleVariants.forEach(v => {
               const qty = cart[v.id] || 0;
               variantsHtml += `
                 <div class="variant-box" onclick="event.stopPropagation()">
@@ -337,7 +339,8 @@
                   </div>
                 </div>`;
             });
-          }
+                    }
+          
 
           list.innerHTML += `
             <div class="item-card ${isExpanded ? 'expanded' : ''}" style="display:flex; gap:12px; align-items:flex-start;" onclick="toggleDishExpand('${safeName}')">

@@ -32,7 +32,7 @@
     #splashScreen h2 { margin-top: 16px; color: var(--primary); font-size: 24px; font-weight: 800; }
     #splashScreen p { color: var(--muted); font-size: 13px; margin-top: 4px; font-weight: 600; }
 
-    /* Header Section */
+    /* Header */
     .header {
       background: linear-gradient(180deg, #e5f3ea 0%, #f6f8f7 100%);
       padding: 16px 16px 12px; border-bottom: 1px solid var(--border);
@@ -42,10 +42,10 @@
       width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
       border: 2px solid var(--primary); background: #fff; flex-shrink: 0;
     }
-    .brand-info h1 { font-size: 18px; font-weight: 800; color: #132018; letter-spacing: 0.2px; }
+    .brand-info h1 { font-size: 18px; font-weight: 800; color: #132018; }
     .brand-meta { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    /* Search Bar */
+    /* Search */
     .search-box { position: relative; }
     .search-box input {
       width: 100%; padding: 11px 38px 11px 14px; border-radius: 12px;
@@ -53,14 +53,14 @@
     }
     .search-box span { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; }
 
-    /* Breakfast Active Banner */
+    /* Status Banner */
     .status-banner {
       margin: 12px 16px 4px; background: var(--primary-light); border: 1px solid #bfe0ca;
       color: var(--primary-dark); padding: 9px 12px; border-radius: 10px;
       font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 8px;
     }
 
-    /* Category Pills */
+    /* Categories */
     .categories { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; }
     .categories::-webkit-scrollbar { display: none; }
     .cat-btn {
@@ -93,7 +93,7 @@
     .qty-control button { background: none; border: none; color: var(--primary); font-size: 16px; font-weight: 800; width: 20px; cursor: pointer; }
     .qty-control span { font-size: 13.5px; font-weight: 700; min-width: 14px; text-align: center; color: var(--primary-dark); }
 
-    /* Floating Bottom Cart Bar */
+    /* Floating Cart */
     .floating-cart {
       position: fixed; bottom: 14px; left: 16px; right: 16px; max-width: 508px; margin: 0 auto;
       background: var(--primary); color: #fff; padding: 14px 18px; border-radius: 14px;
@@ -103,7 +103,7 @@
     .floating-cart.show { display: flex; }
     .floating-cart strong { font-size: 14px; }
 
-    /* Cart & Checkout Screen */
+    /* Cart Screen */
     .cart-screen { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 200; overflow-y: auto; padding-bottom: 30px; }
     .cart-screen.open { display: block; }
     .cart-header {
@@ -115,13 +115,27 @@
 
     .section-card { background: #fff; margin: 12px 16px; padding: 14px; border-radius: 14px; border: 1px solid var(--border); }
     .section-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; color: var(--text); }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .input-group label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    .input-group input { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13.5px; color: var(--text); outline: none; }
+
+    /* Saved Address Tabs & Card */
+    .addr-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .addr-tab { flex: 1; text-align: center; padding: 8px; cursor: pointer; font-size: 13px; color: var(--muted); }
+    .addr-tab.active { color: var(--primary); font-weight: 800; border-bottom: 2.5px solid var(--primary); }
+    .saved-addr-box {
+      background: var(--primary-light); border: 1px solid #bfe0ca; border-radius: 10px;
+      padding: 12px; display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .saved-tag { background: var(--primary); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+    .edit-btn { background: #fff; color: var(--primary); border: 1px solid var(--primary); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .form-group { margin-bottom: 9px; }
+    .form-group input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 13.5px; color: var(--text); outline: none; }
+    .save-check { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text); margin: 8px 0 4px; cursor: pointer; font-weight: 600; }
+
     .gps-btn {
-      width: 100%; margin-top: 10px; padding: 10px; background: var(--primary-light);
+      width: 100%; margin-top: 10px; padding: 11px; background: var(--primary-light);
       color: var(--primary); border: 1px solid #b5dcc2; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
+    .gps-btn.saved { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .cart-item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
     .cart-item-row:last-child { border-bottom: none; }
@@ -194,23 +208,39 @@
       <img src="logo.jpg" alt="Dairah Logo" class="cart-logo" />
     </div>
 
+    <!-- DELIVERY ADDRESS WITH SAVED ADDRESS TABS -->
     <div class="section-card">
       <div class="section-title">📍 Delivery Address <span style="font-weight:400;color:var(--muted);font-size:12px;">(Deira, Dubai)</span></div>
-      <div class="form-grid">
-        <div class="input-group">
-          <label>Name:</label>
-          <input type="text" id="custName" placeholder="Ahmed Khan" />
-        </div>
-        <div class="input-group">
-          <label>Phone:</label>
-          <input type="tel" id="custPhone" placeholder="+971 50 123 4567" />
-        </div>
+
+      <div id="addrTabs" class="addr-tabs" style="display:none;">
+        <div id="tabSaved" class="addr-tab active" onclick="switchAddrMode('saved')">Saved Address</div>
+        <div id="tabNew" class="addr-tab" onclick="switchAddrMode('new')">+ New Address</div>
       </div>
-      <div class="input-group">
-        <label>Flat/Room/Building No:</label>
-        <input type="text" id="custAddress" placeholder="Al Fahad Bldg, Flat 302" />
+
+      <div id="savedAddrCard" class="saved-addr-box" style="display:none;">
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            <span class="saved-tag">SAVED</span>
+            <strong id="dispName" style="font-size:14px;"></strong>
+          </div>
+          <div id="dispPhone" style="font-size:12.5px;color:var(--muted);margin-bottom:2px;"></div>
+          <div id="dispFullAddr" style="font-size:12.5px;color:var(--text);"></div>
+        </div>
+        <button type="button" class="edit-btn" onclick="switchAddrMode('new')">Edit</button>
       </div>
-      <button class="gps-btn" id="gpsBtn" onclick="getLiveLocation()">📍 Share Live GPS Location</button>
+
+      <div id="newAddrForm">
+        <div class="form-group"><input type="text" id="custName" placeholder="Customer Name *" /></div>
+        <div class="form-group"><input type="tel" id="custPhone" placeholder="Mobile Number (e.g. 0559655831) *" /></div>
+        <div class="form-group"><input type="text" id="custArea" placeholder="Area Name (e.g. Deira, Bur Dubai, Al Rigga) *" /></div>
+        <div class="form-group"><input type="text" id="custBuilding" placeholder="Building Name / Number (e.g. Sikka 6) *" /></div>
+        <div class="form-group"><input type="text" id="custRoom" placeholder="Room / Villa / Flat Number *" /></div>
+        <label class="save-check">
+          <input type="checkbox" id="saveAddrCheck" checked /> Save this address for next time
+        </label>
+      </div>
+
+      <button type="button" class="gps-btn" id="gpsBtn" onclick="getLiveLocation()">📍 Share Live GPS Location</button>
     </div>
 
     <div class="section-card" id="cartItemsContainer"></div>
@@ -218,18 +248,18 @@
     <div class="section-card">
       <div class="bill-row"><span>Subtotal:</span><span id="subTotalText">AED 0</span></div>
       <div class="bill-row"><span>GST / VAT (5%):</span><span id="gstText">AED 0</span></div>
-      <div class="bill-row"><span>Delivery Fee:</span><span id="deliveryFeeText">AED 5</span></div>
+      <div class="bill-row"><span>Delivery Charge:</span><span id="deliveryFeeText">AED 5</span></div>
       <div class="bill-total"><span>Grand Total:</span><span id="grandTotalText">AED 0</span></div>
     </div>
 
     <div class="section-card">
       <div class="section-title">💳 Payment Method</div>
       <div class="pay-options">
-        <div class="pay-card selected" onclick="selectPayment('Cash on Delivery (COD)', this)">
+        <div class="pay-card selected" onclick="selectPayment('COD', this)">
           <div style="font-size:20px;margin-bottom:4px;">💵</div>
           <div>Cash on Delivery (COD)</div>
         </div>
-        <div class="pay-card" onclick="selectPayment('Tap to Card', this)">
+        <div class="pay-card" onclick="selectPayment('CARD', this)">
           <div style="font-size:20px;margin-bottom:4px;">💳</div>
           <div>Tap to Card</div>
         </div>
@@ -245,6 +275,7 @@
     // DELIVERY CHARGE & WHATSAPP SETTING (Yahan se 1 click mein change karein)
     // =========================================================================
     const RESTAURANT_WHATSAPP = "971558107469"; // Aapka WhatsApp Number
+    const RESTAURANT_NAME = "Dairah Restaurant";
     const DELIVERY_FEE = 5;                     // Delivery charge hatane ke liye 5 ko 0 kar dein
     const GST_RATE = 0.05;                      // 5% GST / VAT
     // =========================================================================
@@ -264,8 +295,8 @@
 
     let cart = {};
     let currentCategory = "All";
-    let selectedPayment = "Cash on Delivery (COD)";
-    let liveGpsLink = "";
+    let selectedPayment = "COD";
+    let userLocationLink = "";
 
     function checkBreakfastTime() {
       const dubaiTime = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Dubai" }));
@@ -367,9 +398,9 @@
         closeCart();
       }
 
-      const gstAmount = Number((subTotal * GST_RATE).toFixed(2));
+      const gstAmount = Math.round(subTotal * GST_RATE);
       const activeDelivery = subTotal > 0 ? DELIVERY_FEE : 0;
-      const grandTotal = Number((subTotal + gstAmount + activeDelivery).toFixed(2));
+      const grandTotal = subTotal + gstAmount + activeDelivery;
 
       document.getElementById("subTotalText").innerText = `AED ${subTotal}`;
       document.getElementById("gstText").innerText = `AED ${gstAmount}`;
@@ -387,73 +418,73 @@
       el.classList.add("selected");
     }
 
+    // Save Address System (Same as Son of Swaad)
+    function loadSavedAddress() {
+      const saved = JSON.parse(localStorage.getItem("dairah_saved_addr") || "null");
+      if (saved && saved.name) {
+        document.getElementById("addrTabs").style.display = "flex";
+        document.getElementById("dispName").innerText = saved.name;
+        document.getElementById("dispPhone").innerText = saved.phone;
+        document.getElementById("dispFullAddr").innerText = `${saved.area}, ${saved.building}, Room/Villa: ${saved.room}`;
+        document.getElementById("custName").value = saved.name;
+        document.getElementById("custPhone").value = saved.phone;
+        document.getElementById("custArea").value = saved.area;
+        document.getElementById("custBuilding").value = saved.building;
+        document.getElementById("custRoom").value = saved.room;
+        switchAddrMode("saved");
+      } else {
+        document.getElementById("addrTabs").style.display = "none";
+        switchAddrMode("new");
+      }
+    }
+
+    function switchAddrMode(mode) {
+      const savedCard = document.getElementById("savedAddrCard");
+      const newForm = document.getElementById("newAddrForm");
+      const tabSaved = document.getElementById("tabSaved");
+      const tabNew = document.getElementById("tabNew");
+
+      if (mode === "saved") {
+        savedCard.style.display = "flex";
+        newForm.style.display = "none";
+        tabSaved.classList.add("active");
+        tabNew.classList.remove("active");
+      } else {
+        savedCard.style.display = "none";
+        newForm.style.display = "block";
+        tabNew.classList.add("active");
+        tabSaved.classList.remove("active");
+      }
+    }
+
+    // Working GPS Link (Fixed $)
+    function setFinalLocation(lat, lng) {
+      const btn = document.getElementById("gpsBtn");
+      userLocationLink = "https://google.com" + lat + "," + lng;
+      btn.classList.add("saved");
+      btn.innerText = "✅ Location Attached";
+    }
+
     function getLiveLocation() {
       const btn = document.getElementById("gpsBtn");
+      if (window.AndroidNativeGPS) {
+        var coords = window.AndroidNativeGPS.getCurrentLocation();
+        if (coords && coords.indexOf(",") > 0) {
+          var parts = coords.split(",");
+          setFinalLocation(parts[0], parts[1]);
+          return;
+        }
+      }
       if (!navigator.geolocation) {
         alert("GPS is not supported on this device.");
         return;
       }
-      btn.innerText = "⏳ Fetching GPS Location...";
+      btn.innerText = "⏳ Detecting Location...";
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const { latitude, longitude } = pos.coords;
-          liveGpsLink = `https://google.com{latitude},${longitude}`;
-          btn.innerText = "✅ Live GPS Location Attached";
-        },
-        () => {
-          btn.innerText = "📍 Share Live GPS Location";
-          alert("Please allow location permission to share GPS.");
-        }
-      );
-    }
-
-    function placeOrder() {
-      const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
-      const address = document.getElementById("custAddress").value.trim();
-
-      if (!name || !phone || !address) {
-        alert("Please enter your Name, Phone, and Building/Flat No.");
-        return;
-      }
-
-      let orderLines = "";
-      let subTotal = 0;
-      Object.keys(cart).forEach(id => {
-        const item = menuData.find(m => m.id == id);
-        const qty = cart[id];
-        subTotal += item.price * qty;
-        orderLines += `• ${item.name} x${qty} = AED ${item.price * qty}\n`;
-      });
-
-      const gstAmount = Number((subTotal * GST_RATE).toFixed(2));
-      const activeDelivery = subTotal > 0 ? DELIVERY_FEE : 0;
-      const grandTotal = Number((subTotal + gstAmount + activeDelivery).toFixed(2));
-      const deliveryText = activeDelivery === 0 ? "FREE" : `AED ${activeDelivery}`;
-
-      let message = `*NEW ORDER - DAIRAH RESTAURANT*\n\n`;
-      message += `*Customer:* ${name}\n`;
-      message += `*Phone:* ${phone}\n`;
-      message += `*Address:* ${address}\n`;
-      if (liveGpsLink) message += `*GPS Location:* ${liveGpsLink}\n`;
-      message += `\n*Order Items:*\n${orderLines}`;
-      message += `\n*Subtotal:* AED ${subTotal}\n`;
-      message += `*GST / VAT (5%):* AED ${gstAmount}\n`;
-      message += `*Delivery Fee:* ${deliveryText}\n`;
-      message += `*Grand Total:* AED ${grandTotal}\n`;
-      message += `*Payment:* ${selectedPayment}`;
-
-      const encoded = encodeURIComponent(message);
-      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-      const waUrl = isMobile
-        ? `whatsapp://send?phone=${RESTAURANT_WHATSAPP}&text=${encoded}`
-        : `https://wa.me{RESTAURANT_WHATSAPP}?text=${encoded}`;
-
-      window.open(waUrl, "_blank");
-    }
-
-    checkBreakfastTime();
-    renderMenu();
-  </script>
-</body>
-</html>
+        function(pos) { setFinalLocation(pos.coords.latitude, pos.coords.longitude); },
+        function() {
+          navigator.geolocation.getCurrentPosition(
+            function(pos2) { setFinalLocation(pos2.coords.latitude, pos2.coords.longitude); },
+            function() {
+              btn.innerText = "📍 Share current GPS Location";
+              

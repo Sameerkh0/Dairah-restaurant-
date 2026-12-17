@@ -153,7 +153,8 @@
     }
   </style>
 </head>
-<body>
+<!-- END PART 1 -->
+  <body>
 
   <!-- SPLASH SCREEN -->
   <div id="splashScreen">
@@ -208,7 +209,6 @@
       <img src="logo.jpg" alt="Dairah Logo" class="cart-logo" />
     </div>
 
-    <!-- DELIVERY ADDRESS WITH SAVED ADDRESS TABS -->
     <div class="section-card">
       <div class="section-title">📍 Delivery Address <span style="font-weight:400;color:var(--muted);font-size:12px;">(Deira, Dubai)</span></div>
 
@@ -270,15 +270,12 @@
       ✅ Place Order (AED 0)
     </button>
   </div>
-    <script>
-    // =========================================================================
-    // DELIVERY CHARGE & WHATSAPP SETTING (Yahan se 1 click mein change karein)
-    // =========================================================================
+<!-- END PART 2 -->
+      <script>
     const RESTAURANT_WHATSAPP = "971558107469"; // Aapka WhatsApp Number
     const RESTAURANT_NAME = "Dairah Restaurant";
     const DELIVERY_FEE = 5;                     // Delivery charge hatane ke liye 5 ko 0 kar dein
     const GST_RATE = 0.05;                      // 5% GST / VAT
-    // =========================================================================
 
     const menuData = [
       { id: 1, name: "Shakshuka with Warm Arabic Bread", desc: "Poached eggs in spiced tomato pepper sauce", price: 15, rating: 4.8, cat: "Breakfast" },
@@ -297,6 +294,17 @@
     let currentCategory = "All";
     let selectedPayment = "COD";
     let userLocationLink = "";
+    let cachedLat = "";
+    let cachedLng = "";
+
+    // Page khulte hi background mein GPS ready karein (1 millisecond attach ke liye)
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        function(pos) { cachedLat = pos.coords.latitude; cachedLng = pos.coords.longitude; },
+        function() {},
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
 
     function checkBreakfastTime() {
       const dubaiTime = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Dubai" }));
@@ -326,6 +334,7 @@
         if (query) return matchesSearch;
         return currentCategory === "All" ? true : item.cat === currentCategory;
       });
+
       filtered.forEach(item => {
         const qty = cart[item.id] || 0;
         const card = document.createElement("div");
@@ -455,33 +464,16 @@
       }
     }
 
-          let cachedLat = "";
-    let cachedLng = "";
-
-    // Page khulte hi background mein GPS ready karein (1 millisecond response ke liye)
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        function(pos) {
-          cachedLat = pos.coords.latitude;
-          cachedLng = pos.coords.longitude;
-        },
-        function() {},
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
-    }
-
     function setFinalLocation(lat, lng) {
       const btn = document.getElementById("gpsBtn");
-      const slash = String.fromCharCode(47);
-      userLocationLink = "https:" + slash + slash + "www.google.com" + slash + "maps?q=" + lat + "," + lng;
+      const s = String.fromCharCode(47);
+      userLocationLink = "https:" + s + s + "www.google.com" + s + "maps?q=" + lat + "," + lng;
       btn.classList.add("saved");
       btn.innerText = "✅ Location Attached";
     }
 
     function getLiveLocation() {
       const btn = document.getElementById("gpsBtn");
-
-      // 1. Agar Android App ka Native GPS hai toh turant lein
       if (window.AndroidNativeGPS) {
         var coords = window.AndroidNativeGPS.getCurrentLocation();
         if (coords && coords.indexOf(",") > 0) {
@@ -490,14 +482,10 @@
           return;
         }
       }
-
-      // 2. Agar background mein GPS pehle se ready hai toh 1 millisecond mein attach karein
       if (cachedLat && cachedLng) {
         setFinalLocation(cachedLat, cachedLng);
         return;
       }
-
-      // 3. Warna live fetch karein
       if (!navigator.geolocation) {
         alert("GPS is not supported on this device.");
         return;
@@ -507,97 +495,4 @@
         function(pos) { setFinalLocation(pos.coords.latitude, pos.coords.longitude); },
         function() {
           navigator.geolocation.getCurrentPosition(
-            function(pos2) { setFinalLocation(pos2.coords.latitude, pos2.coords.longitude); },
-            function() {
-              btn.innerText = "📍 Share Live GPS Location";
-              alert("Please turn ON Phone Location / GPS.");
-            },
-            { enableHighAccuracy: false, timeout: 8000 }
-          );
-        },
-        { enableHighAccuracy: true, timeout: 5000 }
-      );
-    }
-    
-        { enableHighAccuracy: true, timeout: 5000 }
-      );
-    }
-
-    function placeOrder() {
-      const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
-      const area = document.getElementById("custArea").value.trim();
-      const building = document.getElementById("custBuilding").value.trim();
-      const room = document.getElementById("custRoom").value.trim();
-
-      if (!name || !phone || !area || !building || !room) {
-        alert("Please fill in Name, Phone, Area, Building, and Room/Villa Number!");
-        return;
-      }
-
-      if (document.getElementById("saveAddrCheck").checked) {
-        localStorage.setItem("dairah_saved_addr", JSON.stringify({ name, phone, area, building, room }));
-        loadSavedAddress();
-      }
-
-      let itemsList = "";
-      let subTotal = 0;
-      Object.keys(cart).forEach(id => {
-        const item = menuData.find(m => m.id == id);
-        const qty = cart[id];
-        const itemTotal = item.price * qty;
-        subTotal += itemTotal;
-        itemsList += `${qty} x ${item.name} – AED ${itemTotal}\n`;
-      });
-
-      const gstAmount = Math.round(subTotal * GST_RATE);
-      const activeDelivery = subTotal > 0 ? DELIVERY_FEE : 0;
-      const grandTotal = subTotal + gstAmount + activeDelivery;
-      const deliveryText = activeDelivery === 0 ? "FREE" : `AED ${activeDelivery}`;
-
-      const payHeader = selectedPayment === "CARD"
-        ? `💳 *TAP TO CARD (POS Machine Required)*`
-        : `💵 *CASH ON DELIVERY (COD)*`;
-
-      const riderPay = selectedPayment === "CARD"
-        ? `💳 TAP TO CARD (Collect AED ${grandTotal} via POS)`
-        : `💵 CASH ON DELIVERY (Collect AED ${grandTotal})`;
-
-      let msg = `*New Order - ${RESTAURANT_NAME}*\n` +
-        `*Order Type: Home Delivery*\n` +
-        `Payment: ${payHeader}\n\n` +
-        `${itemsList.trim()}\n\n` +
-        `Subtotal: AED ${subTotal}\n` +
-        `GST (5%): AED ${gstAmount}\n` +
-        `Delivery Charge: ${deliveryText}\n` +
-        `*Grand Total: AED ${grandTotal}*\n\n` +
-        `========================\n` +
-        `🛵 *RIDER DELIVERY SLAB*\n` +
-        `========================\n` +
-        `*Restaurant Name:* ${RESTAURANT_NAME}\n` +
-        `*Order:* ${riderPay}\n` +
-        `*Customer Name:* ${name}\n` +
-        `*Customer Phone:* ${phone}\n` +
-        `*Area Name:* ${area}\n` +
-        `*Building Name:* ${building}\n` +
-        `*Room / Villa Number:* ${room}\n` +
-        `*Map Location Pin:*\n` +
-        `${userLocationLink ? userLocationLink : "Not Attached"}`;
-
-      const encoded = encodeURIComponent(msg);
-      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-      const waUrl = isMobile
-        ? `whatsapp://send?phone=${RESTAURANT_WHATSAPP}&text=${encoded}`
-        : `https://wa.me{RESTAURANT_WHATSAPP}?text=${encoded}`;
-
-      window.open(waUrl, "_blank");
-    }
-
-    loadSavedAddress();
-    checkBreakfastTime();
-    renderMenu();
-  </script>
-</body>
-</html>
-
-            
+        

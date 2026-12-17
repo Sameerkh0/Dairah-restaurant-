@@ -540,12 +540,22 @@
     checkBreakfastTime();
     renderMenu();
 /* === AUTO BANNER SLIDER LOGIC === */
+function openBannerItem(keyword) {
+  const searchBox = document.getElementById("searchInput");
+  if (searchBox) {
+    searchBox.value = keyword;
+    searchBox.dispatchEvent(new Event("input"));
+    searchBox.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
 const BANNER_CONFIG = [
-  { img: "banner1.jpg", btnText: "Order Now →", action: () => window.scrollTo({ top: 320, behavior: "smooth" }) },
-  { img: "banner2.jpg", btnText: "Order Now →", action: () => window.scrollTo({ top: 320, behavior: "smooth" }) },
-  { img: "banner3.jpg", btnText: "Order Now →", action: () => window.scrollTo({ top: 320, behavior: "smooth" }) },
-  { img: "banner4.jpg", btnText: "Order Now →", action: () => window.scrollTo({ top: 320, behavior: "smooth" }) }
+  { img: "banner1.jpg", btnText: "Order Now →", action: () => openBannerItem("Chana Masala") },
+  { img: "banner2.jpg", btnText: "Order Now →", action: () => openBannerItem("") },
+  { img: "banner3.jpg", btnText: "Order Now →", action: () => openBannerItem("Aloo Paratha") },
+  { img: "banner4.jpg", btnText: "Order Now →", action: () => openBannerItem("Tikka") }
 ];
+      
 
 (function initPromoSlider() {
   const slider = document.getElementById("promoSlider");

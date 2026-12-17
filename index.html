@@ -274,6 +274,17 @@
       renderMenu();
     }
 
+        function findVariant(id) {
+      for (let d of menuData) {
+        if (d.variants) {
+          for (let v of d.variants) {
+            if (v.id == id) return { ...v, dishName: d.name, cat: d.cat };
+          }
+        }
+      }
+      return null;
+    }
+
     function renderMenu() {
       const q = document.getElementById("searchInput").value.toLowerCase();
       const list = document.getElementById("menuList");
@@ -284,16 +295,44 @@
         .filter(i => breakfastAllowed ? true : i.cat !== "Breakfast")
         .filter(i => q ? (i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q)) : (currentCategory === "All" || i.cat === currentCategory))
         .forEach(item => {
-          const qty = cart[item.id] || 0;
-          list.innerHTML += `<div class="item-card"><div class="item-info"><h3>${item.name}</h3><p>${item.desc}</p><div class="price-row"><span>AED ${item.price}</span><span class="rating">★ ${item.rating}</span></div></div><div>${qty === 0 ? `<button class="add-btn" onclick="updateQty(${item.id}, 1)">+ ADD</button>` : `<div class="qty-control"><button onclick="updateQty(${item.id}, -1)">−</button><span>${qty}</span><button onclick="updateQty(${item.id}, 1)">+</button></div>`}</div></div>`;
+          let variantsHtml = "";
+          if (item.variants && item.variants.length > 0) {
+            item.variants.forEach(v => {
+              const qty = cart[v.id] || 0;
+              variantsHtml += `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
+                  <div>
+                    <span style="font-size:12px; font-weight:700; color:var(--muted);">${v.label}</span>
+                    <span style="font-size:14px; font-weight:800; color:var(--primary-dark); margin-left:6px;">AED ${v.price}</span>
+                  </div>
+                  <div>
+                    ${qty === 0
+                      ? `<button class="add-btn" onclick="updateQty(${v.id}, 1)">+ ADD</button>`
+                      : `<div class="qty-control">
+                          <button onclick="updateQty(${v.id}, -1)">−</button>
+                          <span>${qty}</span>
+                          <button onclick="updateQty(${v.id}, 1)">+</button>
+                        </div>`
+                    }
+                  </div>
+                </div>`;
+            });
+          }
+
+          list.innerHTML += `
+            <div class="item-card" style="display:flex; gap:12px; align-items:flex-start;">
+              <img src="${item.img || 'logo.jpg'}" onerror="this.src='logo.jpg'" alt="${item.name}" style="width:76px; height:76px; border-radius:10px; object-fit:cover; flex-shrink:0; border:1px solid var(--border); margin-top:2px;" />
+              <div class="item-info" style="flex:1; min-width:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <h3 style="margin:0;">${item.name}</h3>
+                  <span class="rating" style="flex-shrink:0;">★ ${item.rating}</span>
+                </div>
+                <p style="margin:4px 0 2px;">${item.desc}</p>
+                ${variantsHtml}
+              </div>
+            </div>`;
         });
     }
-
-    setInterval(() => {
-      checkBreakfastTime();
-      renderMenu();
-    }, 30000);
-      
 
     function updateQty(id, change) {
       cart[id] = (cart[id] || 0) + change;
@@ -301,6 +340,29 @@
       renderMenu();
       updateCartUI();
     }
+
+    function updateCartUI() {
+      let totalItems = 0, subTotal = 0;
+      const container = document.getElementById("cartItemsContainer");
+      container.innerHTML = "";
+      Object.keys(cart).forEach(id => {
+        const item = findVariant(id), qty = cart[id];
+        if (!item) return;
+        totalItems += qty; subTotal += item.price * qty;
+        container.innerHTML += `<div class="cart-item-row"><div><div style="font-size:14px;font-weight:700;">${item.dishName} (${item.label})</div><div style="font-size:13px;color:var(--primary-dark);font-weight:600;">AED ${item.price * qty}</div></div><div class="qty-control"><button onclick="updateQty(${id}, -1)">−</button><span>${qty}</span><button onclick="updateQty(${id}, 1)">+</button></div></div>`;
+      });
+      const bar = document.getElementById("floatingCart");
+      if (totalItems > 0) { bar.classList.add("show"); document.getElementById("cartSummaryText").innerText = `🛒 ${totalItems} Item${totalItems > 1 ? 's' : ''} | AED ${subTotal}`; }
+      else { bar.classList.remove("show"); closeCart(); }
+
+      const gst = Math.round(subTotal * GST_RATE), del = subTotal > 0 ? DELIVERY_FEE : 0, grand = subTotal + gst + del;
+      document.getElementById("subTotalText").innerText = `AED ${subTotal}`;
+      document.getElementById("gstText").innerText = `AED ${gst}`;
+      document.getElementById("deliveryFeeText").innerText = del === 0 ? "FREE" : `AED ${del}`;
+      document.getElementById("grandTotalText").innerText = `AED ${grand}`;
+      document.getElementById("placeOrderBtn").innerText = `✅ Place Order (AED ${grand})`;
+    }
+      
 
     function updateCartUI() {
       let totalItems = 0, subTotal = 0;
@@ -382,9 +444,10 @@
 
       let itemsList = "", subTotal = 0;
       Object.keys(cart).forEach(id => {
-        const item = menuData.find(m => m.id == id), qty = cart[id], tot = item.price * qty;
-        subTotal += tot; itemsList += `${qty} x ${item.name} – AED ${tot}\n`;
+      const item = findVariant(id), qty = cart[id], tot = item.price * qty;
+      subTotal += tot; itemsList += `${qty} x ${item.dishName} (${item.label}) – AED ${tot}\n`;
       });
+      
 
       const gst = Math.round(subTotal * GST_RATE), del = subTotal > 0 ? DELIVERY_FEE : 0, grand = subTotal + gst + del;
       const payHeader = selectedPayment === "CARD" ? "💳 *TAP TO CARD (POS Machine Required)*" : "💵 *CASH ON DELIVERY (COD)*";

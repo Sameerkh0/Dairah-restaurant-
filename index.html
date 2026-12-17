@@ -202,7 +202,17 @@
       <div class="bill-row"><span>Delivery Charge:</span><span id="deliveryFeeText">AED 5</span></div>
       <div class="bill-total"><span>Grand Total:</span><span id="grandTotalText">AED 0</span></div>
     </div>
-
+    <!-- SUGGESTIONS & QUICK INSTRUCTIONS BOX -->
+    <div class="section-card">
+      <div class="section-title">📝 Cooking & Delivery Instructions</div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+        <button type="button" onclick="toggleChip(this, 'Don\'t ring doorbell')" style="padding:6px 10px; border-radius:16px; border:1px solid #bfe0ca; background:#e8f5ec; color:#0e4a25; font-size:12px; font-weight:600; cursor:pointer;">🔕 Don't ring doorbell</button>
+        <button type="button" onclick="toggleChip(this, 'Less Spicy')" style="padding:6px 10px; border-radius:16px; border:1px solid #bfe0ca; background:#e8f5ec; color:#0e4a25; font-size:12px; font-weight:600; cursor:pointer;">🌶️ Less Spicy</button>
+        <button type="button" onclick="toggleChip(this, 'Extra Garlic Sauce')" style="padding:6px 10px; border-radius:16px; border:1px solid #bfe0ca; background:#e8f5ec; color:#0e4a25; font-size:12px; font-weight:600; cursor:pointer;">🧄 Extra Garlic Sauce</button>
+        <button type="button" onclick="toggleChip(this, 'Call on arrival')" style="padding:6px 10px; border-radius:16px; border:1px solid #bfe0ca; background:#e8f5ec; color:#0e4a25; font-size:12px; font-weight:600; cursor:pointer;">📞 Call on arrival</button>
+      </div>
+      <textarea id="orderNotes" rows="2" placeholder="Any cooking suggestion or delivery note... (e.g. Leave at door, extra tissue)" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:9px; font-size:13px; color:var(--text); outline:none; resize:none;"></textarea>
+    </div>
     <div class="section-card">
       <div class="section-title">💳 Payment Method</div>
       <div class="pay-options">
@@ -454,7 +464,21 @@
       btn.innerText = "⏳ Detecting Location...";
       navigator.geolocation.getCurrentPosition(p => setFinalLocation(p.coords.latitude, p.coords.longitude), () => { btn.innerText = "📍 Share Live GPS Location"; alert("Turn ON Phone GPS"); });
     }
-
+    function toggleChip(btn, text) {
+      const box = document.getElementById("orderNotes");
+      if (!box) return;
+      let current = box.value.trim();
+      if (current.includes(text)) {
+        box.value = current.replace(text, "").replace(/,\s*,/g, ",").replace(/^,|,$/g, "").trim();
+        btn.style.background = "#e8f5ec";
+        btn.style.color = "#0e4a25";
+      } else {
+        box.value = current ? current + ", " + text : text;
+        btn.style.background = "#156634";
+        btn.style.color = "#fff";
+      }
+    }
+      
     function placeOrder() {
       const name = document.getElementById("custName").value.trim(), phone = document.getElementById("custPhone").value.trim(), area = document.getElementById("custArea").value.trim(), building = document.getElementById("custBuilding").value.trim(), room = document.getElementById("custRoom").value.trim();
       if (!name || !phone || !area || !building || !room) { alert("Please fill all address fields!"); return; }
@@ -471,8 +495,9 @@
       const payHeader = selectedPayment === "CARD" ? "💳 *TAP TO CARD (POS Machine Required)*" : "💵 *CASH ON DELIVERY (COD)*";
       const riderPay = selectedPayment === "CARD" ? `💳 TAP TO CARD (Collect AED ${grand} via POS)` : `💵 CASH ON DELIVERY (Collect AED ${grand})`;
 
-      const msg = `*New Order - ${RESTAURANT_NAME}*\n*Order Type: Home Delivery*\nPayment: ${payHeader}\n\n${itemsList.trim()}\n\nSubtotal: AED ${subTotal}\nGST (5%): AED ${gst}\nDelivery Charge: ${del === 0 ? "FREE" : "AED " + del}\n*Grand Total: AED ${grand}*\n\n========================\n🛵 *RIDER DELIVERY SLAB*\n========================\n*Restaurant Name:* ${RESTAURANT_NAME}\n*Order:* ${riderPay}\n*Customer Name:* ${name}\n*Customer Phone:* ${phone}\n*Area Name:* ${area}\n*Building Name:* ${building}\n*Room / Villa Number:* ${room}\n*Map Location Pin:*\n${userLocationLink || "Not Attached"}`;
-
+      const noteText = (document.getElementById("orderNotes") ? document.getElementById("orderNotes").value.trim() : "") || "None";
+      const msg = `*New Order - ${RESTAURANT_NAME}*\n*Order Type: Home Delivery*\nPayment: ${payHeader}\n\n${itemsList.trim()}\n\nSubtotal: AED ${subTotal}\nGST (5%): AED ${gst}\nDelivery Charge: ${del === 0 ? "FREE" : "AED " + del}\n*Grand Total: AED ${grand}*\n\n========================\n🛵 *RIDER DELIVERY SLAB*\n========================\n*Restaurant Name:* ${RESTAURANT_NAME}\n*Order:* ${riderPay}\n*Customer Name:* ${name}\n*Customer Phone:* ${phone}\n*Area Name:* ${area}\n*Building Name:* ${building}\n*Room / Villa Number:* ${room}\n*Instructions / Note:* ${noteText}\n*Map Location Pin:*\n${userLocationLink || "Not Attached"}`;
+      
       const enc = encodeURIComponent(msg);
       const isMob = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
       const waDomain = ["wa", "me"].join(".");

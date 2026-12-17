@@ -8,17 +8,42 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(regs => {
-        for (let r of regs) r.unregister();
-      });
-    }
-    if ('caches' in window) {
-      caches.keys().then(names => {
-        for (let name of names) caches.delete(name);
-      });
-    }
+/* === ABHED LIVE-SYNC AUTO-UPDATE ENGINE === */
+(function() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+  }
+  if ('caches' in window) {
+    caches.keys().then(names => names.forEach(n => caches.delete(n)));
+  }
+
+  async function checkLiveUpdate() {
+    try {
+      const baseUrl = window.location.href.split('?')[0];
+      const res = await fetch(baseUrl + '?sync=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const freshHtml = await res.text();
+      if (!freshHtml || freshHtml.length < 500) return;
+
+      const oldHash = localStorage.getItem('dairah_html_sig');
+      const newHash = freshHtml.length + '_' + freshHtml.slice(-250);
+
+      if (oldHash && oldHash !== newHash) {
+        localStorage.setItem('dairah_html_sig', newHash);
+        window.location.replace(baseUrl + '?v=' + Date.now());
+      } else {
+        localStorage.setItem('dairah_html_sig', newHash);
+      }
+    } catch (e) {}
+  }
+
+  checkLiveUpdate();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkLiveUpdate();
+  });
+})();
   </script>
+  
   <style>
     :root {
       --primary: #156634;

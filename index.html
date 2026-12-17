@@ -18,7 +18,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
 
-    /* Splash Screen (Green & White Logo Theme) */
+    /* Splash Screen */
     #splashScreen {
       position: fixed; inset: 0; background: linear-gradient(180deg, #e8f5ec 0%, #ffffff 100%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -32,7 +32,7 @@
     #splashScreen h2 { margin-top: 16px; color: var(--primary); font-size: 24px; font-weight: 800; }
     #splashScreen p { color: var(--muted); font-size: 13px; margin-top: 4px; font-weight: 600; }
 
-    /* Header Section (Exact Mockup Match) */
+    /* Header Section */
     .header {
       background: linear-gradient(180deg, #e5f3ea 0%, #f6f8f7 100%);
       padding: 16px 16px 12px; border-bottom: 1px solid var(--border);
@@ -132,7 +132,7 @@
     .pay-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 8px; text-align: center; font-size: 12.5px; font-weight: 700; cursor: pointer; background: #fff; color: var(--text); }
     .pay-card.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
 
-    .whatsapp-btn {
+    .place-order-btn {
       width: calc(100% - 32px); margin: 14px 16px 0; padding: 15px; background: var(--primary);
       color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 700;
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -217,8 +217,9 @@
 
     <div class="section-card">
       <div class="bill-row"><span>Subtotal:</span><span id="subTotalText">AED 0</span></div>
-      <div class="bill-row"><span>Delivery Fee:</span><span>AED 5</span></div>
-      <div class="bill-total"><span>Grand Total:</span><span id="grandTotalText">AED 5</span></div>
+      <div class="bill-row"><span>GST / VAT (5%):</span><span id="gstText">AED 0</span></div>
+      <div class="bill-row"><span>Delivery Fee:</span><span id="deliveryFeeText">AED 5</span></div>
+      <div class="bill-total"><span>Grand Total:</span><span id="grandTotalText">AED 0</span></div>
     </div>
 
     <div class="section-card">
@@ -235,15 +236,19 @@
       </div>
     </div>
 
-    <button class="whatsapp-btn" id="waOrderBtn" onclick="placeWhatsAppOrder()">
-      💬 Place Order via WhatsApp (AED 0)
+    <button class="place-order-btn" id="placeOrderBtn" onclick="placeOrder()">
+      ✅ Place Order (AED 0)
     </button>
   </div>
     <script>
-    const RESTAURANT_WHATSAPP = "971558107469";
-    const DELIVERY_FEE = 5;
+    // =========================================================================
+    // DELIVERY CHARGE & WHATSAPP SETTING (Yahan se 1 click mein change karein)
+    // =========================================================================
+    const RESTAURANT_WHATSAPP = "971558107469"; // Aapka WhatsApp Number
+    const DELIVERY_FEE = 5;                     // Delivery charge hatane ke liye 5 ko 0 kar dein
+    const GST_RATE = 0.05;                      // 5% GST / VAT
+    // =========================================================================
 
-    // 10 Virtual Menu Items
     const menuData = [
       { id: 1, name: "Shakshuka with Warm Arabic Bread", desc: "Poached eggs in spiced tomato pepper sauce", price: 15, rating: 4.8, cat: "Breakfast" },
       { id: 2, name: "Fresh Poori Bhaji with Chana", desc: "Golden puffed pooris with spiced potatoes", price: 12, rating: 4.9, cat: "Breakfast" },
@@ -362,10 +367,15 @@
         closeCart();
       }
 
-      const grandTotal = subTotal + DELIVERY_FEE;
+      const gstAmount = Number((subTotal * GST_RATE).toFixed(2));
+      const activeDelivery = subTotal > 0 ? DELIVERY_FEE : 0;
+      const grandTotal = Number((subTotal + gstAmount + activeDelivery).toFixed(2));
+
       document.getElementById("subTotalText").innerText = `AED ${subTotal}`;
+      document.getElementById("gstText").innerText = `AED ${gstAmount}`;
+      document.getElementById("deliveryFeeText").innerText = activeDelivery === 0 ? "FREE" : `AED ${activeDelivery}`;
       document.getElementById("grandTotalText").innerText = `AED ${grandTotal}`;
-      document.getElementById("waOrderBtn").innerText = `💬 Place Order via WhatsApp (AED ${grandTotal})`;
+      document.getElementById("placeOrderBtn").innerText = `✅ Place Order (AED ${grandTotal})`;
     }
 
     function openCart() { document.getElementById("cartScreen").classList.add("open"); }
@@ -397,7 +407,7 @@
       );
     }
 
-    function placeWhatsAppOrder() {
+    function placeOrder() {
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
       const address = document.getElementById("custAddress").value.trim();
@@ -416,7 +426,11 @@
         orderLines += `• ${item.name} x${qty} = AED ${item.price * qty}\n`;
       });
 
-      const grandTotal = subTotal + DELIVERY_FEE;
+      const gstAmount = Number((subTotal * GST_RATE).toFixed(2));
+      const activeDelivery = subTotal > 0 ? DELIVERY_FEE : 0;
+      const grandTotal = Number((subTotal + gstAmount + activeDelivery).toFixed(2));
+      const deliveryText = activeDelivery === 0 ? "FREE" : `AED ${activeDelivery}`;
+
       let message = `*NEW ORDER - DAIRAH RESTAURANT*\n\n`;
       message += `*Customer:* ${name}\n`;
       message += `*Phone:* ${phone}\n`;
@@ -424,11 +438,17 @@
       if (liveGpsLink) message += `*GPS Location:* ${liveGpsLink}\n`;
       message += `\n*Order Items:*\n${orderLines}`;
       message += `\n*Subtotal:* AED ${subTotal}\n`;
-      message += `*Delivery Fee:* AED ${DELIVERY_FEE}\n`;
+      message += `*GST / VAT (5%):* AED ${gstAmount}\n`;
+      message += `*Delivery Fee:* ${deliveryText}\n`;
       message += `*Grand Total:* AED ${grandTotal}\n`;
       message += `*Payment:* ${selectedPayment}`;
 
-      const waUrl = `https://wa.me{RESTAURANT_WHATSAPP}?text=${encodeURIComponent(message)}`;
+      const encoded = encodeURIComponent(message);
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      const waUrl = isMobile
+        ? `whatsapp://send?phone=${RESTAURANT_WHATSAPP}&text=${encoded}`
+        : `https://wa.me{RESTAURANT_WHATSAPP}?text=${encoded}`;
+
       window.open(waUrl, "_blank");
     }
 

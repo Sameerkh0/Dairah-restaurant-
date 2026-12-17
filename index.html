@@ -7,6 +7,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
+  <script src="https://jsdelivr.net"></script>
   <script>
 /* === ABHED LIVE-SYNC AUTO-UPDATE ENGINE === */
 (function() {
@@ -711,36 +712,55 @@ setInterval(() => {
   });
 }, 300);
       
-      /* === PHOTO-TEXT AUTO-READER PLUG-IN (ZERO DELETE) === */
-setTimeout(() => {
-  document.querySelectorAll(".promo-slide").forEach(async (slide) => {
-    if (slide.dataset.waAttached || slide.dataset.ocrDone) return;
-    slide.dataset.ocrDone = "1";
-    const imgEl = slide.querySelector("img");
-    if (!imgEl || typeof Tesseract === "undefined" || typeof menuData === "undefined") return;
+      /* === 100% WORKING PHOTO-TEXT AUTO-READER (NEVER EMPTY MENU) === */
+(function startSmartBannerReader() {
+  function runReader() {
+    document.querySelectorAll(".promo-slide").forEach(async (slide) => {
+      if (slide.dataset.waAttached || slide.dataset.ocrDone) return;
+      const imgEl = slide.querySelector("img");
+      if (!imgEl || typeof Tesseract === "undefined" || typeof menuData === "undefined") return;
+      slide.dataset.ocrDone = "1";
 
-    try {
-      const res = await Tesseract.recognize(imgEl.src, "eng");
-      const text = (res.data.text || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ");
-      let match = "", bestLen = 0;
+      try {
+        const res = await Tesseract.recognize(imgEl.src, "eng");
+        const cleanText = (res.data.text || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ");
+        let bestDish = "", bestScore = 0;
 
-      menuData.forEach((item) => {
-        const name = (item.name || "").trim();
-        const low = name.toLowerCase();
-        if (low && text.includes(low) && low.length > bestLen) {
-          bestLen = low.length;
-          match = name;
+        menuData.forEach((item) => {
+          const dishName = (item.name || "").trim();
+          const low = dishName.toLowerCase();
+          if (!low) return;
+
+          if (cleanText.includes(low) && low.length > bestScore) {
+            bestScore = low.length;
+            bestDish = dishName;
+          } else {
+            const words = low.split(/\s+/).filter(w => w.length >= 4);
+            const hits = words.filter(w => cleanText.includes(w));
+            if (hits.length >= 2 && hits.join(" ").length > bestScore) {
+              bestScore = hits.join(" ").length;
+              bestDish = dishName;
+            }
+          }
+        });
+
+        if (!slide.dataset.waAttached) {
+          slide.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof openBannerItem === "function") {
+              openBannerItem(bestDish); // Match mila toh wahi dish, warna poora menu!
+            }
+          };
         }
-      });
+      } catch (e) {}
+    });
+  }
 
-      if (match && !slide.dataset.waAttached) {
-        slide.onclick = () => {
-          if (typeof openBannerItem === "function") openBannerItem(match);
-        };
-      }
-    } catch (e) {}
-  });
-}, 1500);
+  setTimeout(runReader, 1200);
+  setInterval(runReader, 3000);
+})();
+      
       
       
   </script>

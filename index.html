@@ -31,77 +31,43 @@
     #splashScreen h2 { margin-top: 16px; color: var(--primary); font-size: 24px; font-weight: 800; }
     #splashScreen p { color: var(--muted); font-size: 13px; margin-top: 4px; font-weight: 600; }
 
-    .header {
-      background: linear-gradient(180deg, #e5f3ea 0%, #f6f8f7 100%);
-      padding: 16px 16px 12px; border-bottom: 1px solid var(--border);
-    }
+    .header { background: linear-gradient(180deg, #e5f3ea 0%, #f6f8f7 100%); padding: 16px 16px 12px; border-bottom: 1px solid var(--border); }
     .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .brand-logo {
-      width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
-      border: 2px solid var(--primary); background: #fff; flex-shrink: 0;
-    }
+    .brand-logo { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); background: #fff; flex-shrink: 0; }
     .brand-info h1 { font-size: 18px; font-weight: 800; color: #132018; }
     .brand-meta { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .search-box { position: relative; }
-    .search-box input {
-      width: 100%; padding: 11px 38px 11px 14px; border-radius: 12px;
-      border: 1px solid var(--border); background: #fff; font-size: 14px; color: var(--text); outline: none;
-    }
+    .search-box input { width: 100%; padding: 11px 38px 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: #fff; font-size: 14px; color: var(--text); outline: none; }
     .search-box span { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; }
 
-    .status-banner {
-      margin: 12px 16px 4px; background: var(--primary-light); border: 1px solid #bfe0ca;
-      color: var(--primary-dark); padding: 9px 12px; border-radius: 10px;
-      font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 8px;
-    }
+    .status-banner { margin: 12px 16px 4px; background: var(--primary-light); border: 1px solid #bfe0ca; color: var(--primary-dark); padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 
     .categories { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; }
     .categories::-webkit-scrollbar { display: none; }
-    .cat-btn {
-      padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border);
-      background: #fff; color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
-    }
+    .cat-btn { padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .cat-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
 
     .menu-list { padding: 4px 16px; display: flex; flex-direction: column; gap: 11px; max-width: 540px; margin: 0 auto; }
-    .item-card {
-      background: var(--card); border-radius: 14px; padding: 14px; border: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-    }
+    .item-card { background: var(--card); border-radius: 14px; padding: 14px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03); }
     .item-info { flex: 1; }
     .item-info h3 { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
     .item-info p { font-size: 12.5px; color: var(--muted); line-height: 1.35; margin-bottom: 8px; }
     .price-row { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--primary-dark); }
     .rating { font-size: 12px; color: #d97706; font-weight: 700; }
 
-    .add-btn {
-      background: var(--primary); color: #fff; border: none; padding: 8px 15px;
-      border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
-    }
-    .qty-control {
-      display: flex; align-items: center; gap: 8px; background: var(--primary-light);
-      border: 1px solid var(--primary); border-radius: 8px; padding: 5px 9px;
-    }
+    .add-btn { background: var(--primary); color: #fff; border: none; padding: 8px 15px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .qty-control { display: flex; align-items: center; gap: 8px; background: var(--primary-light); border: 1px solid var(--primary); border-radius: 8px; padding: 5px 9px; }
     .qty-control button { background: none; border: none; color: var(--primary); font-size: 16px; font-weight: 800; width: 20px; cursor: pointer; }
     .qty-control span { font-size: 13.5px; font-weight: 700; min-width: 14px; text-align: center; color: var(--primary-dark); }
 
-    .floating-cart {
-      position: fixed; bottom: 14px; left: 16px; right: 16px; max-width: 508px; margin: 0 auto;
-      background: var(--primary); color: #fff; padding: 14px 18px; border-radius: 14px;
-      display: none; justify-content: space-between; align-items: center;
-      box-shadow: 0 6px 18px rgba(21, 102, 52, 0.32); cursor: pointer; z-index: 100;
-    }
+    .floating-cart { position: fixed; bottom: 14px; left: 16px; right: 16px; max-width: 508px; margin: 0 auto; background: var(--primary); color: #fff; padding: 14px 18px; border-radius: 14px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 6px 18px rgba(21, 102, 52, 0.32); cursor: pointer; z-index: 100; }
     .floating-cart.show { display: flex; }
     .floating-cart strong { font-size: 14px; }
 
     .cart-screen { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 200; overflow-y: auto; padding-bottom: 30px; }
     .cart-screen.open { display: block; }
-    .cart-header {
-      background: #fff; padding: 14px 16px; display: flex; align-items: center;
-      justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
-    }
+    .cart-header { background: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
     .back-btn { background: none; border: none; font-size: 17px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; color: var(--text); }
     .cart-logo { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--primary); }
 
@@ -111,10 +77,7 @@
     .addr-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
     .addr-tab { flex: 1; text-align: center; padding: 8px; cursor: pointer; font-size: 13px; color: var(--muted); }
     .addr-tab.active { color: var(--primary); font-weight: 800; border-bottom: 2.5px solid var(--primary); }
-    .saved-addr-box {
-      background: var(--primary-light); border: 1px solid #bfe0ca; border-radius: 10px;
-      padding: 12px; display: flex; justify-content: space-between; align-items: flex-start;
-    }
+    .saved-addr-box { background: var(--primary-light); border: 1px solid #bfe0ca; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: flex-start; }
     .saved-tag { background: var(--primary); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
     .edit-btn { background: #fff; color: var(--primary); border: 1px solid var(--primary); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
@@ -122,10 +85,7 @@
     .form-group input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 13.5px; color: var(--text); outline: none; }
     .save-check { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text); margin: 8px 0 4px; cursor: pointer; font-weight: 600; }
 
-    .gps-btn {
-      width: 100%; margin-top: 10px; padding: 11px; background: var(--primary-light);
-      color: var(--primary); border: 1px solid #b5dcc2; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
+    .gps-btn { width: 100%; margin-top: 10px; padding: 11px; background: var(--primary-light); color: var(--primary); border: 1px solid #b5dcc2; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .gps-btn.saved { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .cart-item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
@@ -137,15 +97,10 @@
     .pay-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 8px; text-align: center; font-size: 12.5px; font-weight: 700; cursor: pointer; background: #fff; color: var(--text); }
     .pay-card.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
 
-    .place-order-btn {
-      width: calc(100% - 32px); margin: 14px 16px 0; padding: 15px; background: var(--primary);
-      color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 700;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-    }
+    .place-order-btn { width: calc(100% - 32px); margin: 14px 16px 0; padding: 15px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
   </style>
 </head>
-<!-- END PART 1 -->
-  <body>
+<body>
 
   <div id="splashScreen">
     <img src="logo.jpg" alt="Dairah Restaurant" class="splash-logo" />
@@ -258,8 +213,7 @@
       ✅ Place Order (AED 0)
     </button>
   </div>
-<!-- END PART 2 -->
-      <script>
+    <script>
     const RESTAURANT_WHATSAPP = "971558107469";
     const RESTAURANT_NAME = "Dairah Restaurant";
     const DELIVERY_FEE = 5;
@@ -278,30 +232,15 @@
       { id: 10, name: "Special Karak Chai & Kunafa", desc: "Traditional cardamom tea with warm sweet cheese kunafa", price: 14, rating: 4.9, cat: "Drinks & Desserts" }
     ];
 
-    let cart = {};
-    let currentCategory = "All";
-    let selectedPayment = "COD";
-    let userLocationLink = "";
-    let cachedLat = "";
-    let cachedLng = "";
+    let cart = {}, currentCategory = "All", selectedPayment = "COD", userLocationLink = "", cachedLat = "", cachedLng = "";
 
     if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        function(pos) { cachedLat = pos.coords.latitude; cachedLng = pos.coords.longitude; },
-        function() {},
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
+      navigator.geolocation.getCurrentPosition(p => { cachedLat = p.coords.latitude; cachedLng = p.coords.longitude; }, () => {}, { enableHighAccuracy: true, timeout: 10000 });
     }
 
     function checkBreakfastTime() {
-      const dubaiTime = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Dubai" }));
-      const hour = dubaiTime.getHours();
-      const banner = document.getElementById("timeBanner");
-      if (hour >= 3 && hour < 11) {
-        banner.innerText = "🍱 Breakfast Special (3 AM - 11 AM) Active Now";
-      } else {
-        banner.innerText = "🍽️ All-Day Menu Active (Breakfast served 3 AM - 11 AM)";
-      }
+      const h = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Dubai" })).getHours();
+      document.getElementById("timeBanner").innerText = (h >= 3 && h < 11) ? "🍱 Breakfast Special (3 AM - 11 AM) Active Now" : "🍽️ All-Day Menu Active (Breakfast served 3 AM - 11 AM)";
     }
 
     function selectCategory(cat, btn) {
@@ -312,42 +251,14 @@
     }
 
     function renderMenu() {
-      const query = document.getElementById("searchInput").value.toLowerCase();
+      const q = document.getElementById("searchInput").value.toLowerCase();
       const list = document.getElementById("menuList");
       list.innerHTML = "";
-
-      const filtered = menuData.filter(item => {
-        const matchesSearch = item.name.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query);
-        if (query) return matchesSearch;
-        return currentCategory === "All" ? true : item.cat === currentCategory;
-      });
-
-      filtered.forEach(item => {
-        const qty = cart[item.id] || 0;
-        const card = document.createElement("div");
-        card.className = "item-card";
-        card.innerHTML = `
-          <div class="item-info">
-            <h3>${item.name}</h3>
-            <p>${item.desc}</p>
-            <div class="price-row">
-              <span>AED ${item.price}</span>
-              ${item.rating ? `<span class="rating">★ ${item.rating}</span>` : ""}
-            </div>
-          </div>
-          <div>
-            ${qty === 0
-              ? `<button class="add-btn" onclick="updateQty(${item.id}, 1)">+ ADD</button>`
-              : `<div class="qty-control">
-                  <button onclick="updateQty(${item.id}, -1)">−</button>
-                  <span>${qty}</span>
-                  <button onclick="updateQty(${item.id}, 1)">+</button>
-                </div>`
-            }
-          </div>
-        `;
-        list.appendChild(card);
-      });
+      menuData.filter(i => q ? (i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q)) : (currentCategory === "All" || i.cat === currentCategory))
+        .forEach(item => {
+          const qty = cart[item.id] || 0;
+          list.innerHTML += `<div class="item-card"><div class="item-info"><h3>${item.name}</h3><p>${item.desc}</p><div class="price-row"><span>AED ${item.price}</span><span class="rating">★ ${item.rating}</span></div></div><div>${qty === 0 ? `<button class="add-btn" onclick="updateQty(${item.id}, 1)">+ ADD</button>` : `<div class="qty-control"><button onclick="updateQty(${item.id}, -1)">−</button><span>${qty}</span><button onclick="updateQty(${item.id}, 1)">+</button></div>`}</div></div>`;
+        });
     }
 
     function updateQty(id, change) {
@@ -358,50 +269,24 @@
     }
 
     function updateCartUI() {
-      let totalItems = 0;
-      let subTotal = 0;
+      let totalItems = 0, subTotal = 0;
       const container = document.getElementById("cartItemsContainer");
       container.innerHTML = "";
-
       Object.keys(cart).forEach(id => {
-        const item = menuData.find(m => m.id == id);
-        const qty = cart[id];
-        totalItems += qty;
-        subTotal += item.price * qty;
-
-        container.innerHTML += `
-          <div class="cart-item-row">
-            <div>
-              <div style="font-size:14px;font-weight:700;">${item.name}</div>
-              <div style="font-size:13px;color:var(--primary-dark);font-weight:600;">AED ${item.price * qty}</div>
-            </div>
-            <div class="qty-control">
-              <button onclick="updateQty(${item.id}, -1)">−</button>
-              <span>${qty}</span>
-              <button onclick="updateQty(${item.id}, 1)">+</button>
-            </div>
-          </div>
-        `;
+        const item = menuData.find(m => m.id == id), qty = cart[id];
+        totalItems += qty; subTotal += item.price * qty;
+        container.innerHTML += `<div class="cart-item-row"><div><div style="font-size:14px;font-weight:700;">${item.name}</div><div style="font-size:13px;color:var(--primary-dark);font-weight:600;">AED ${item.price * qty}</div></div><div class="qty-control"><button onclick="updateQty(${item.id}, -1)">−</button><span>${qty}</span><button onclick="updateQty(${item.id}, 1)">+</button></div></div>`;
       });
+      const bar = document.getElementById("floatingCart");
+      if (totalItems > 0) { bar.classList.add("show"); document.getElementById("cartSummaryText").innerText = `🛒 ${totalItems} Item${totalItems > 1 ? 's' : ''} | AED ${subTotal}`; }
+      else { bar.classList.remove("show"); closeCart(); }
 
-      const floatingBar = document.getElementById("floatingCart");
-      if (totalItems > 0) {
-        floatingBar.classList.add("show");
-        document.getElementById("cartSummaryText").innerText = `🛒 ${totalItems} Item${totalItems > 1 ? 's' : ''} | AED ${subTotal}`;
-      } else {
-        floatingBar.classList.remove("show");
-        closeCart();
-      }
-
-      const gstAmount = Math.round(subTotal * GST_RATE);
-      const activeDelivery = subTotal > 0 ? DELIVERY_FEE : 0;
-      const grandTotal = subTotal + gstAmount + activeDelivery;
-
+      const gst = Math.round(subTotal * GST_RATE), del = subTotal > 0 ? DELIVERY_FEE : 0, grand = subTotal + gst + del;
       document.getElementById("subTotalText").innerText = `AED ${subTotal}`;
-      document.getElementById("gstText").innerText = `AED ${gstAmount}`;
-      document.getElementById("deliveryFeeText").innerText = activeDelivery === 0 ? "FREE" : `AED ${activeDelivery}`;
-      document.getElementById("grandTotalText").innerText = `AED ${grandTotal}`;
-      document.getElementById("placeOrderBtn").innerText = `✅ Place Order (AED ${grandTotal})`;
+      document.getElementById("gstText").innerText = `AED ${gst}`;
+      document.getElementById("deliveryFeeText").innerText = del === 0 ? "FREE" : `AED ${del}`;
+      document.getElementById("grandTotalText").innerText = `AED ${grand}`;
+      document.getElementById("placeOrderBtn").innerText = `✅ Place Order (AED ${grand})`;
     }
 
     function openCart() { document.getElementById("cartScreen").classList.add("open"); }
@@ -426,34 +311,20 @@
         document.getElementById("custBuilding").value = saved.building;
         document.getElementById("custRoom").value = saved.room;
         switchAddrMode("saved");
-      } else {
-        document.getElementById("addrTabs").style.display = "none";
-        switchAddrMode("new");
-      }
+      } else { document.getElementById("addrTabs").style.display = "none"; switchAddrMode("new"); }
     }
 
     function switchAddrMode(mode) {
-      const savedCard = document.getElementById("savedAddrCard");
-      const newForm = document.getElementById("newAddrForm");
-      const tabSaved = document.getElementById("tabSaved");
-      const tabNew = document.getElementById("tabNew");
-
-      if (mode === "saved") {
-        savedCard.style.display = "flex";
-        newForm.style.display = "none";
-        tabSaved.classList.add("active");
-        tabNew.classList.remove("active");
-      } else {
-        savedCard.style.display = "none";
-        newForm.style.display = "block";
-        tabNew.classList.add("active");
-        tabSaved.classList.remove("active");
-      }
+      const s = mode === "saved";
+      document.getElementById("savedAddrCard").style.display = s ? "flex" : "none";
+      document.getElementById("newAddrForm").style.display = s ? "none" : "block";
+      document.getElementById("tabSaved").classList.toggle("active", s);
+      document.getElementById("tabNew").classList.toggle("active", !s);
     }
-
-    function setFinalLocation(lat, lng) {
+          function setFinalLocation(lat, lng) {
       const btn = document.getElementById("gpsBtn");
-      userLocationLink = ["https:", "", "https://google.com", "maps?q=" + lat + "," + lng].join("/");
+      const domain = ["www", "google", "com"].join(".");
+      userLocationLink = window.location.protocol + "//" + domain + "/maps?q=" + lat + "," + lng;
       btn.classList.add("saved");
       btn.innerText = "✅ Location Attached";
     }
@@ -461,33 +332,39 @@
     function getLiveLocation() {
       const btn = document.getElementById("gpsBtn");
       if (window.AndroidNativeGPS) {
-        var coords = window.AndroidNativeGPS.getCurrentLocation();
-        if (coords && coords.indexOf(",") > 0) {
-          var parts = coords.split(",");
-          setFinalLocation(parts[0], parts[1]);
-          return;
-        }
+        const c = window.AndroidNativeGPS.getCurrentLocation();
+        if (c && c.includes(",")) { const p = c.split(","); setFinalLocation(p[0], p[1]); return; }
       }
-      if (cachedLat && cachedLng) {
-        setFinalLocation(cachedLat, cachedLng);
-        return;
-      }
-      if (!navigator.geolocation) {
-        alert("GPS is not supported on this device.");
-        return;
-      }
+      if (cachedLat && cachedLng) { setFinalLocation(cachedLat, cachedLng); return; }
+      if (!navigator.geolocation) { alert("GPS not supported"); return; }
       btn.innerText = "⏳ Detecting Location...";
-      navigator.geolocation.getCurrentPosition(
-        function(pos) { setFinalLocation(pos.coords.latitude, pos.coords.longitude); },
-        function() {
-          navigator.geolocation.getCurrentPosition(
-            function(pos2) { setFinalLocation(pos2.coords.latitude, pos2.coords.longitude); },
-            function() {
-              btn.innerText = "📍 Share Live GPS Location";
-              alert("Please turn ON Phone Location / GPS.");
-            },
-            { enableHighAccuracy: false, timeout: 8000 }
-                loadSavedAddress();
+      navigator.geolocation.getCurrentPosition(p => setFinalLocation(p.coords.latitude, p.coords.longitude), () => { btn.innerText = "📍 Share Live GPS Location"; alert("Turn ON Phone GPS"); });
+    }
+
+    function placeOrder() {
+      const name = document.getElementById("custName").value.trim(), phone = document.getElementById("custPhone").value.trim(), area = document.getElementById("custArea").value.trim(), building = document.getElementById("custBuilding").value.trim(), room = document.getElementById("custRoom").value.trim();
+      if (!name || !phone || !area || !building || !room) { alert("Please fill all address fields!"); return; }
+      if (document.getElementById("saveAddrCheck").checked) { localStorage.setItem("dairah_saved_addr", JSON.stringify({ name, phone, area, building, room })); loadSavedAddress(); }
+
+      let itemsList = "", subTotal = 0;
+      Object.keys(cart).forEach(id => {
+        const item = menuData.find(m => m.id == id), qty = cart[id], tot = item.price * qty;
+        subTotal += tot; itemsList += `${qty} x ${item.name} – AED ${tot}\n`;
+      });
+
+      const gst = Math.round(subTotal * GST_RATE), del = subTotal > 0 ? DELIVERY_FEE : 0, grand = subTotal + gst + del;
+      const payHeader = selectedPayment === "CARD" ? "💳 *TAP TO CARD (POS Machine Required)*" : "💵 *CASH ON DELIVERY (COD)*";
+      const riderPay = selectedPayment === "CARD" ? `💳 TAP TO CARD (Collect AED ${grand} via POS)` : `💵 CASH ON DELIVERY (Collect AED ${grand})`;
+
+      const msg = `*New Order - ${RESTAURANT_NAME}*\n*Order Type: Home Delivery*\nPayment: ${payHeader}\n\n${itemsList.trim()}\n\nSubtotal: AED ${subTotal}\nGST (5%): AED ${gst}\nDelivery Charge: ${del === 0 ? "FREE" : "AED " + del}\n*Grand Total: AED ${grand}*\n\n========================\n🛵 *RIDER DELIVERY SLAB*\n========================\n*Restaurant Name:* ${RESTAURANT_NAME}\n*Order:* ${riderPay}\n*Customer Name:* ${name}\n*Customer Phone:* ${phone}\n*Area Name:* ${area}\n*Building Name:* ${building}\n*Room / Villa Number:* ${room}\n*Map Location Pin:*\n${userLocationLink || "Not Attached"}`;
+
+      const enc = encodeURIComponent(msg);
+      const isMob = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      const waDomain = ["wa", "me"].join(".");
+      window.open(isMob ? `whatsapp://send?phone=${RESTAURANT_WHATSAPP}&text=${enc}` : `https://${waDomain}/${RESTAURANT_WHATSAPP}?text=${enc}`, "_blank");
+    }
+
+    loadSavedAddress();
     checkBreakfastTime();
     renderMenu();
   </script>

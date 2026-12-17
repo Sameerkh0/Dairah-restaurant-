@@ -5,9 +5,6 @@ on:
   push:
     branches: [ main ]
 
-env:
-  SITE_URL: https://github.io
-
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
@@ -47,16 +44,11 @@ jobs:
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" \/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" \/>\n    <queries><package android:name="com.whatsapp" \/><package android:name="com.whatsapp.w4b" \/><\/queries>/' $MANIFEST
-          cat << EOF > capacitor.config.json
+          cat << 'EOF' > capacitor.config.json
           {
             "appId": "com.dairah.restaurant",
             "appName": "Dairah Restaurant",
-            "webDir": "www",
-            "server": {
-              "url": "$SITE_URL",
-              "cleartext": true,
-              "allowNavigation": ["sameerkh0.github.io", "*.google.com", "wa.me", "https://whatsapp.com"]
-            }
+            "webDir": "www"
           }
           EOF
           npx cap sync android
@@ -72,4 +64,4 @@ jobs:
         with:
           name: Dairah-Restaurant-App
           path: dairah-app/android/app/build/outputs/apk/debug/app-debug.apk
-          
+

@@ -711,26 +711,38 @@ setInterval(() => {
   });
 }, 300);
       
-   /* === SAFE AUTO-LOADER PHOTO-TEXT READER (ZERO BLACK SCREEN) === */
+   /* === 100% FIXED PHOTO-TEXT AUTO-READER === */
 (function startSmartBannerReader() {
   if (!window.Tesseract && !document.getElementById("ocrLib")) {
     const s = document.createElement("script");
     s.id = "ocrLib";
-    s.src = "https://unpkg.com";
+    s.src = "https://" + "cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
     s.async = true;
     document.body.appendChild(s);
   }
 
   function runReader() {
-    if (typeof Tesseract === "undefined" || typeof menuData === "undefined") return;
     document.querySelectorAll(".promo-slide").forEach(async (slide) => {
       if (slide.dataset.waAttached || slide.dataset.ocrDone) return;
       const imgEl = slide.querySelector("img");
       if (!imgEl) return;
+
+      if (!slide.dataset.safeClick) {
+        slide.dataset.safeClick = "1";
+        slide.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (typeof openBannerItem === "function") openBannerItem("");
+        };
+      }
+
+      if (typeof Tesseract === "undefined" || typeof menuData === "undefined") return;
       slide.dataset.ocrDone = "1";
 
       try {
-        const res = await Tesseract.recognize(imgEl.src, "eng");
+        const resp = await fetch(imgEl.src);
+        const blob = await resp.blob();
+        const res = await Tesseract.recognize(blob, "eng");
         const cleanText = (res.data.text || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ");
         let bestDish = "", bestScore = 0;
 
@@ -763,8 +775,9 @@ setInterval(() => {
     });
   }
 
-  setInterval(runReader, 2500);
+  setInterval(runReader, 2000);
 })();
+      
       
       
       

@@ -377,26 +377,7 @@
 
       
 
-    function updateCartUI() {
-      let totalItems = 0, subTotal = 0;
-      const container = document.getElementById("cartItemsContainer");
-      container.innerHTML = "";
-      Object.keys(cart).forEach(id => {
-        const item = menuData.find(m => m.id == id), qty = cart[id];
-        totalItems += qty; subTotal += item.price * qty;
-        container.innerHTML += `<div class="cart-item-row"><div><div style="font-size:14px;font-weight:700;">${item.name}</div><div style="font-size:13px;color:var(--primary-dark);font-weight:600;">AED ${item.price * qty}</div></div><div class="qty-control"><button onclick="updateQty(${item.id}, -1)">−</button><span>${qty}</span><button onclick="updateQty(${item.id}, 1)">+</button></div></div>`;
-      });
-      const bar = document.getElementById("floatingCart");
-      if (totalItems > 0) { bar.classList.add("show"); document.getElementById("cartSummaryText").innerText = `🛒 ${totalItems} Item${totalItems > 1 ? 's' : ''} | AED ${subTotal}`; }
-      else { bar.classList.remove("show"); closeCart(); }
 
-      const gst = Math.round(subTotal * GST_RATE), del = subTotal > 0 ? DELIVERY_FEE : 0, grand = subTotal + gst + del;
-      document.getElementById("subTotalText").innerText = `AED ${subTotal}`;
-      document.getElementById("gstText").innerText = `AED ${gst}`;
-      document.getElementById("deliveryFeeText").innerText = del === 0 ? "FREE" : `AED ${del}`;
-      document.getElementById("grandTotalText").innerText = `AED ${grand}`;
-      document.getElementById("placeOrderBtn").innerText = `✅ Place Order (AED ${grand})`;
-    }
 
     function openCart() { document.getElementById("cartScreen").classList.add("open"); }
     function closeCart() { document.getElementById("cartScreen").classList.remove("open"); }

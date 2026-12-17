@@ -455,12 +455,12 @@
       }
     }
 
-    function setFinalLocation(lat, lng) {
+      function setFinalLocation(lat, lng) {
       const btn = document.getElementById("gpsBtn");
       userLocationLink = "https://google.com" + lat + "," + lng;
       btn.classList.add("saved");
       btn.innerText = "✅ Location Attached";
-    }
+        }
 
     function getLiveLocation() {
       const btn = document.getElementById("gpsBtn");

@@ -711,13 +711,22 @@ setInterval(() => {
   });
 }, 300);
       
-      /* === 100% WORKING PHOTO-TEXT AUTO-READER (NEVER EMPTY MENU) === */
+   /* === SAFE AUTO-LOADER PHOTO-TEXT READER (ZERO BLACK SCREEN) === */
 (function startSmartBannerReader() {
+  if (!window.Tesseract && !document.getElementById("ocrLib")) {
+    const s = document.createElement("script");
+    s.id = "ocrLib";
+    s.src = "https://unpkg.com";
+    s.async = true;
+    document.body.appendChild(s);
+  }
+
   function runReader() {
+    if (typeof Tesseract === "undefined" || typeof menuData === "undefined") return;
     document.querySelectorAll(".promo-slide").forEach(async (slide) => {
       if (slide.dataset.waAttached || slide.dataset.ocrDone) return;
       const imgEl = slide.querySelector("img");
-      if (!imgEl || typeof Tesseract === "undefined" || typeof menuData === "undefined") return;
+      if (!imgEl) return;
       slide.dataset.ocrDone = "1";
 
       try {
@@ -747,17 +756,14 @@ setInterval(() => {
           slide.onclick = (e) => {
             e.preventDefault();
             e.stopPropagation();
-            if (typeof openBannerItem === "function") {
-              openBannerItem(bestDish); // Match mila toh wahi dish, warna poora menu!
-            }
+            if (typeof openBannerItem === "function") openBannerItem(bestDish);
           };
         }
       } catch (e) {}
     });
   }
 
-  setTimeout(runReader, 1200);
-  setInterval(runReader, 3000);
+  setInterval(runReader, 2500);
 })();
       
       

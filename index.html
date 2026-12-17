@@ -712,6 +712,36 @@ setInterval(() => {
   });
 }, 300);
       
+      /* === PHOTO-TEXT AUTO-READER PLUG-IN (ZERO DELETE) === */
+setTimeout(() => {
+  document.querySelectorAll(".promo-slide").forEach(async (slide) => {
+    if (slide.dataset.waAttached || slide.dataset.ocrDone) return;
+    slide.dataset.ocrDone = "1";
+    const imgEl = slide.querySelector("img");
+    if (!imgEl || typeof Tesseract === "undefined" || typeof menuData === "undefined") return;
+
+    try {
+      const res = await Tesseract.recognize(imgEl.src, "eng");
+      const text = (res.data.text || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ");
+      let match = "", bestLen = 0;
+
+      menuData.forEach((item) => {
+        const name = (item.name || "").trim();
+        const low = name.toLowerCase();
+        if (low && text.includes(low) && low.length > bestLen) {
+          bestLen = low.length;
+          match = name;
+        }
+      });
+
+      if (match && !slide.dataset.waAttached) {
+        slide.onclick = () => {
+          if (typeof openBannerItem === "function") openBannerItem(match);
+        };
+      }
+    } catch (e) {}
+  });
+}, 1500);
       
       
   </script>

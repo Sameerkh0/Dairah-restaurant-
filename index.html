@@ -326,7 +326,6 @@
         if (query) return matchesSearch;
         return currentCategory === "All" ? true : item.cat === currentCategory;
       });
-
       filtered.forEach(item => {
         const qty = cart[item.id] || 0;
         const card = document.createElement("div");
@@ -418,7 +417,6 @@
       el.classList.add("selected");
     }
 
-    // Save Address System (Same as Son of Swaad)
     function loadSavedAddress() {
       const saved = JSON.parse(localStorage.getItem("dairah_saved_addr") || "null");
       if (saved && saved.name) {
@@ -457,7 +455,6 @@
       }
     }
 
-    // Working GPS Link (Fixed $)
     function setFinalLocation(lat, lng) {
       const btn = document.getElementById("gpsBtn");
       userLocationLink = "https://google.com" + lat + "," + lng;
@@ -487,4 +484,90 @@
             function(pos2) { setFinalLocation(pos2.coords.latitude, pos2.coords.longitude); },
             function() {
               btn.innerText = "📍 Share Live GPS Location";
-              
+              alert("Please turn ON Phone Location / GPS.");
+            },
+            { enableHighAccuracy: false, timeout: 8000 }
+          );
+        },
+        { enableHighAccuracy: true, timeout: 5000 }
+      );
+    }
+
+    function placeOrder() {
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const area = document.getElementById("custArea").value.trim();
+      const building = document.getElementById("custBuilding").value.trim();
+      const room = document.getElementById("custRoom").value.trim();
+
+      if (!name || !phone || !area || !building || !room) {
+        alert("Please fill in Name, Phone, Area, Building, and Room/Villa Number!");
+        return;
+      }
+
+      if (document.getElementById("saveAddrCheck").checked) {
+        localStorage.setItem("dairah_saved_addr", JSON.stringify({ name, phone, area, building, room }));
+        loadSavedAddress();
+      }
+
+      let itemsList = "";
+      let subTotal = 0;
+      Object.keys(cart).forEach(id => {
+        const item = menuData.find(m => m.id == id);
+        const qty = cart[id];
+        const itemTotal = item.price * qty;
+        subTotal += itemTotal;
+        itemsList += `${qty} x ${item.name} – AED ${itemTotal}\n`;
+      });
+
+      const gstAmount = Math.round(subTotal * GST_RATE);
+      const activeDelivery = subTotal > 0 ? DELIVERY_FEE : 0;
+      const grandTotal = subTotal + gstAmount + activeDelivery;
+      const deliveryText = activeDelivery === 0 ? "FREE" : `AED ${activeDelivery}`;
+
+      const payHeader = selectedPayment === "CARD"
+        ? `💳 *TAP TO CARD (POS Machine Required)*`
+        : `💵 *CASH ON DELIVERY (COD)*`;
+
+      const riderPay = selectedPayment === "CARD"
+        ? `💳 TAP TO CARD (Collect AED ${grandTotal} via POS)`
+        : `💵 CASH ON DELIVERY (Collect AED ${grandTotal})`;
+
+      let msg = `*New Order - ${RESTAURANT_NAME}*\n` +
+        `*Order Type: Home Delivery*\n` +
+        `Payment: ${payHeader}\n\n` +
+        `${itemsList.trim()}\n\n` +
+        `Subtotal: AED ${subTotal}\n` +
+        `GST (5%): AED ${gstAmount}\n` +
+        `Delivery Charge: ${deliveryText}\n` +
+        `*Grand Total: AED ${grandTotal}*\n\n` +
+        `========================\n` +
+        `🛵 *RIDER DELIVERY SLAB*\n` +
+        `========================\n` +
+        `*Restaurant Name:* ${RESTAURANT_NAME}\n` +
+        `*Order:* ${riderPay}\n` +
+        `*Customer Name:* ${name}\n` +
+        `*Customer Phone:* ${phone}\n` +
+        `*Area Name:* ${area}\n` +
+        `*Building Name:* ${building}\n` +
+        `*Room / Villa Number:* ${room}\n` +
+        `*Map Location Pin:*\n` +
+        `${userLocationLink ? userLocationLink : "Not Attached"}`;
+
+      const encoded = encodeURIComponent(msg);
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      const waUrl = isMobile
+        ? `whatsapp://send?phone=${RESTAURANT_WHATSAPP}&text=${encoded}`
+        : `https://wa.me{RESTAURANT_WHATSAPP}?text=${encoded}`;
+
+      window.open(waUrl, "_blank");
+    }
+
+    loadSavedAddress();
+    checkBreakfastTime();
+    renderMenu();
+  </script>
+</body>
+</html>
+
+            

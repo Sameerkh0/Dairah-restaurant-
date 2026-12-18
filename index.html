@@ -77,12 +77,11 @@
     .brand-info h1 { font-size: 18px; font-weight: 800; color: #132018; }
     .brand-meta { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    .search-box { position: relative; }
-    .search-box input { width: 100%; padding: 11px 38px 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: #fff; font-size: 14px; color: var(--text); outline: none; }
-    .search-box span { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; }
-
-    .status-banner { margin: 12px 16px 4px; background: var(--primary-light); border: 1px solid #bfe0ca; color: var(--primary-dark); padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-
+    .search-box { position: relative; margin-top: 10px; }
+    .search-box input { width: 100%; padding: 11px 14px 11px 38px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #f8fafc; font-size: 14px; color: #111827; outline: none; }
+    .search-box span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 15px; pointer-events: none; }
+    .status-banner { display: none !important; }
+    
     .categories { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; }
     .categories::-webkit-scrollbar { display: none; }
     .cat-btn { padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
@@ -198,7 +197,7 @@
            <button onclick="openLastOrderModal()" style="margin-top:6px; background:#e8f5ec; color:#0e4a25; border:1px solid #156634; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; cursor:pointer;">🧾 Last Order</button>
             </div>
         
-        </div>
+      </div>
       </div>
       <div class="search-box" style="display:flex;align-items:center;padding:0 14px;">
   <input type="text" id="searchInput" placeholder="Search for breakfast, biryani, grills..." onkeyup="renderMenu()" style="flex:1;min-width:0;border:none;outline:none;background:transparent;padding:12px 0;">
@@ -880,13 +879,8 @@ function switchBottomTab(tab) {
   } else if (tab === "order") {
     closeCart();
     openMyOrdersPage();
-  } else if (tab === "cart") {
-    const count = Object.values(cart).reduce((a, b) => a + b, 0);
-    if (count <= 0) {
-      alert("Your cart is empty! Please add items first.");
-      switchBottomTab("home");
-      return;
-    }
+    } else if (tab === "cart") {
+    closeLastOrderModal();
     openCart();
   }
 }
@@ -979,8 +973,8 @@ function openMyOrdersPage() {
     <div style="max-width:480px;margin:0 auto;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
         <div>
-          <h2 style="margin:0;font-size:18px;color:#111827;">My Orders (Last 5)</h2>
-          <span style="font-size:12px;color:#6b7280;">Dairah Restaurant • Deira, Dubai</span>
+           <h2 style="margin:0;font-size:18px;color:#111827;">My Orders <button onclick="if(confirm('Clear order history?')){localStorage.removeItem('tastro_order_history');localStorage.removeItem('dairah_customer_last_order');openMyOrdersPage();}" style="background:#fee2e2;color:#b91c1c;border:none;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-left:6px;cursor:pointer;">Clear</button></h2>
+           <span style="font-size:12px;color:#6b7280;">Dairah Restaurant • Deira, Dubai</span>
         </div>
         <button onclick="switchBottomTab('home')" style="background:#e5e7eb;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">✕ Close</button>
       </div>

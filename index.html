@@ -255,9 +255,25 @@
     </div>
 
     <div class="section-card" id="cartItemsContainer"></div>
-
-    <div class="section-card">
+        <!-- 🎟️ TASTRO SMART PROMO CARD -->
+        <div class="section-card" id="tastroPromoCard" style="display:none;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <span style="font-size:16px;">🎟️</span>
+            <strong style="font-size:15px; color:#111827;">Promo Code</strong>
+            <span id="promoBadgeText" style="background:#dcfce7; color:#166534; font-size:11px; font-weight:700; padding:3px 8px; border-radius:6px;">SPECIAL OFFER</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input id="promoInput" type="text" placeholder="Enter promo code" style="flex:1; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; font-size:14px; font-weight:600; text-transform:uppercase; outline:none;" />
+            <button type="button" id="promoApplyBtn" onclick="applyPromoCode(false)" style="background:#1B5E3A; color:#fff; border:none; border-radius:10px; padding:0 18px; font-weight:700; font-size:14px; cursor:pointer;">Apply</button>
+          </div>
+          <div id="promoStatusMsg" style="margin-top:10px; padding:8px 10px; border-radius:8px; font-size:12px; font-weight:600; background:#f3f4f6; color:#374151;">
+            Enter promo code for instant discount!
+          </div>
+        </div>
+    
+      <div class="section-card">
       <div class="bill-row"><span>Subtotal:</span><span id="subTotalText">AED 0</span></div>
+      <div class="bill-row" id="promoBillRow" style="display:none; color:#166534; font-weight:600;"><span>Promo Discount:</span><span id="promoDiscountVal">-AED 0</span></div>
       <div class="bill-row"><span>GST / VAT (5%):</span><span id="gstText">AED 0</span></div>
       <div class="bill-row"><span>Delivery Charge:</span><span id="deliveryFeeText">AED 5</span></div>
       <div class="bill-total"><span>Grand Total:</span><span id="grandTotalText">AED 0</span></div>
@@ -296,7 +312,164 @@
     const RESTAURANT_NAME = "Dairah Restaurant";
     const DELIVERY_FEE = 2;
     const GST_RATE = 0.05;
+// ========================================================
+// 🎟️ TASTRO 2-BOX SMART PROMO + 3-LAYER PHONE LOCK ENGINE
+// ========================================================
+const PROMO_SYSTEM = "ON";         // [ BOX 1 ] "ON" = Chalu | "OFF" = App se gayab
+const PROMO_CODE   = "SAMEER10";   // [ BOX 2 ] Koi bhi naam + % number (e.g. SAMEER10, GEMINI50)
 
+// 1. Code ke aakhiri number se automatic % nikalna
+function getPercentFromCode(codeStr) {
+  const match = String(codeStr).trim().match(/(\d+)$/);
+  if (!match) return 0;
+  const pct = parseInt(match[1], 10);
+  return (pct > 0 && pct <= 90) ? pct : 0;
+}
+
+// 2. Hardware Fingerprint (GPU + Screen + CPU + Timezone) se permanent Phone ID banana
+function getHardwareDeviceID() {
+  try {
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+    const debugInfo = gl ? gl.getExtension("WEBGL_debug_renderer_info") : null;
+    const gpu = debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDER_WEBGL) : "no-gpu";
+    const raw = [
+      gpu,
+      screen.width + "x" + screen.height,
+      window.devicePixelRatio || 1,
+      navigator.hardwareConcurrency || 2,
+      Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
+    ].join("|");
+    let hash = 0;
+    for (let i = 0; i < raw.length; i++) {
+      hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+      hash |= 0;
+    }
+    return "DEV-" + Math.abs(hash).toString(16).toUpperCase();
+  } catch (e) {
+    return "DEV-FALLBACK";
+  }
+}
+
+const CURRENT_DEVICE_ID = getHardwareDeviceID();
+let activePromoPercent = 0;
+let activePromoDiscount = 0;
+let appliedPromoCode = "";
+
+// 3. 3-Layer Phone & Number Check
+function isPhonePromoLocked(phone = "") {
+  if (localStorage.getItem("dairah_promo_used") === "true") return true;
+  const usedDevices = JSON.parse(localStorage.getItem("tastro_used_devices") || "[]");
+  if (usedDevices.includes(CURRENT_DEVICE_ID)) return true;
+  if (phone) {
+    const cleanPhone = String(phone).replace(/\D/g, "").slice(-9);
+    const usedPhones = JSON.parse(localStorage.getItem("tastro_used_phones") || "[]");
+    if (cleanPhone && usedPhones.includes(cleanPhone)) return true;
+  }
+  return false;
+}
+
+function lockPhonePromo(phone = "") {
+  localStorage.setItem("dairah_promo_used", "true");
+  const usedDevices = JSON.parse(localStorage.getItem("tastro_used_devices") || "[]");
+  if (!usedDevices.includes(CURRENT_DEVICE_ID)) {
+    usedDevices.push(CURRENT_DEVICE_ID);
+    localStorage.setItem("tastro_used_devices", JSON.stringify(usedDevices));
+  }
+  if (phone) {
+    const cleanPhone = String(phone).replace(/\D/g, "").slice(-9);
+    const usedPhones = JSON.parse(localStorage.getItem("tastro_used_phones") || "[]");
+    if (cleanPhone && !usedPhones.includes(cleanPhone)) {
+      usedPhones.push(cleanPhone);
+      localStorage.setItem("tastro_used_phones", JSON.stringify(usedPhones));
+    }
+  }
+}
+
+function initPromoBox() {
+  const box = document.getElementById("tastroPromoCard");
+  if (!box) return;
+
+  const autoPct = getPercentFromCode(PROMO_CODE);
+
+  if (PROMO_SYSTEM.toUpperCase() !== "ON" || autoPct <= 0) {
+    box.style.display = "none";
+    activePromoPercent = 0;
+    activePromoDiscount = 0;
+    appliedPromoCode = "";
+    return;
+  }
+
+  box.style.display = "block";
+  const badge = document.getElementById("promoBadgeText");
+  if (badge) badge.innerText = `1ST ORDER ${autoPct}% OFF`;
+
+  const input = document.getElementById("promoInput");
+  const msg = document.getElementById("promoStatusMsg");
+  const btn = document.getElementById("promoApplyBtn");
+
+  if (isPhonePromoLocked()) {
+    input.value = "";
+    input.disabled = true;
+    input.placeholder = "Offer Already Used on This Phone";
+    btn.disabled = true;
+    btn.innerText = "Used";
+    btn.style.background = "#9ca3af";
+    msg.innerHTML = "ℹ️ 1st-order promo has already been redeemed on this phone.";
+    msg.style.background = "#f3f4f6";
+    msg.style.color = "#4b5563";
+    activePromoPercent = 0;
+    activePromoDiscount = 0;
+    appliedPromoCode = "";
+    return;
+  }
+
+  if (!appliedPromoCode) {
+    input.value = PROMO_CODE.trim().toUpperCase();
+    applyPromoCode(true);
+  }
+}
+
+function applyPromoCode(isAuto = false) {
+  if (PROMO_SYSTEM.toUpperCase() !== "ON") return;
+
+  const input = document.getElementById("promoInput");
+  const msg = document.getElementById("promoStatusMsg");
+  const btn = document.getElementById("promoApplyBtn");
+  const enteredCode = input.value.trim().toUpperCase();
+  const targetCode = PROMO_CODE.trim().toUpperCase();
+  const autoPct = getPercentFromCode(targetCode);
+
+  if (isPhonePromoLocked()) {
+    msg.innerHTML = "❌ Sorry! Valid once per phone only.";
+    msg.style.background = "#fee2e2";
+    msg.style.color = "#b91c1c";
+    return;
+  }
+
+  if (enteredCode === targetCode && autoPct > 0) {
+    appliedPromoCode = targetCode;
+    activePromoPercent = autoPct;
+    btn.innerText = "Applied ✓";
+    btn.style.background = "#1B5E3A";
+    msg.style.background = "#dcfce7";
+    msg.style.color = "#166534";
+    msg.innerHTML = `🎉 ${activePromoPercent}% Discount (${appliedPromoCode}) Applied!`;
+    if (!isAuto && typeof updateCartUI === "function") updateCartUI();
+  } else {
+    appliedPromoCode = "";
+    activePromoPercent = 0;
+    activePromoDiscount = 0;
+    btn.innerText = "Apply";
+    msg.style.background = "#fee2e2";
+    msg.style.color = "#b91c1c";
+    msg.innerHTML = "❌ Invalid Promo Code";
+    if (!isAuto && typeof updateCartUI === "function") updateCartUI();
+  }
+}
+      
+
+      
         const menuData = [
       // --- SUBAH 3 AM SE 11 AM WALE ITEMS (Automatic Show/Hide) ---
       { cat: "Breakfast", name: "Shakshuka with Arabic Bread", desc: "Poached eggs in spiced tomato sauce", img: "logo.jpg", rating: 4.8, variants: [{ id: 101, label: "Half", price: 10 }, { id: 102, label: "Full", price: 16 }] },

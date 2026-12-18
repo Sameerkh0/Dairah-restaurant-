@@ -1063,9 +1063,17 @@ function cancelCustomerOrder() {
   if (!data || data.cancelled) return;
   if (!confirm("Kya aap sach me ye order cancel karna chahte hain?")) return;
 
-  data.cancelled = true;
+    data.cancelled = true;
   localStorage.setItem("dairah_customer_last_order", JSON.stringify(data));
+  let histArr = JSON.parse(localStorage.getItem("tastro_order_history") || "[]");
+  if (histArr.length && histArr[0].orderId === data.orderId) {
+    histArr[0].cancelled = true;
+    localStorage.setItem("tastro_order_history", JSON.stringify(histArr));
+  }
+  if (cancelTimerInterval) clearInterval(cancelTimerInterval);
   updateLiveOrderBanner();
+  openMyOrdersPage();
+  
 
   const TG_TOKEN = "9282284525:AAHsllCj74GEstx6aMbqqbuCcUzj5zy28-8";
   const TG_CHAT  = "-1006034701691";

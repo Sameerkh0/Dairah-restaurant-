@@ -592,7 +592,15 @@ function initPromoBox() {
       const list = document.getElementById("menuList");
       const breakfastAllowed = isBreakfastWindow();
       list.innerHTML = "";
-
+  const clrBtn = document.getElementById("clearSearchBtn");
+  if (clrBtn) clrBtn.style.display = q ? "block" : "none";
+  window.filterMenu = renderMenu;
+  window.clearSearch = function() {
+    const inp = document.getElementById("searchInput");
+    if (inp) inp.value = "";
+    renderMenu();
+  };
+      
       menuData
         .filter(i => breakfastAllowed ? true : i.cat !== "Breakfast")
         .filter(i => q ? (i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q)) : (currentCategory === "All" || i.cat === currentCategory))
@@ -865,10 +873,17 @@ function initPromoBox() {
 
   const TG_TOKEN = "9282284525:AAHsllCj74GEstx6aMbqqbuCcUzj5zy28-8";
   const TG_CHAT  = "-1006034701691";
-  const TG_HOST  = "https://" + "api.telegram.org" + "/bot";
-  const tgUrl    = TG_HOST + TG_TOKEN + "/sendMessage?chat_id=" + TG_CHAT + "&text=" + encodeURIComponent(msg);
+    const TG_HOST  = "https://" + "api.telegram.org/bot";
+  const tgReplyMarkup = JSON.stringify({
+    inline_keyboard: [[
+      { text: "🛵 On the Way", callback_data: "way_" + orderId },
+      { text: "✅ Delivered", callback_data: "del_" + orderId }
+    ]]
+  });
+  const tgUrl = TG_HOST + TG_TOKEN + "/sendMessage?chat_id=" + TG_CHAT + "&text=" + encodeURIComponent(msg) + "&reply_markup=" + encodeURIComponent(tgReplyMarkup);
 
   fetch(tgUrl)
+    
     .then(r => r.json())
     .then(res => {
       if (res && res.ok && res.result && res.result.message_id) {
@@ -898,10 +913,13 @@ function switchBottomTab(tab) {
   const activeBtn = document.getElementById("navTab_" + tab);
   if (activeBtn) activeBtn.classList.add("active");
 
-  if (tab === "home") {
+    if (tab === "home") {
     closeCart();
     closeLastOrderModal();
+    const sInp = document.getElementById("searchInput");
+    if (sInp && sInp.value) { sInp.value = ""; renderMenu(); }
     window.scrollTo({ top: 0, behavior: "smooth" });
+      
   } else if (tab === "order") {
     closeCart();
     openMyOrdersPage();

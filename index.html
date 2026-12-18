@@ -536,7 +536,14 @@ function applyPromoCode(isAuto = false) {
 // Cart khulte hi aur load hote hi Promo Box ko auto-sync karna
 document.addEventListener("DOMContentLoaded", initPromoBox);
 setTimeout(initPromoBox, 300);
-  
+if (typeof updateCartUI === "function") {
+  const _origUpdateCartUI = updateCartUI;
+  updateCartUI = function(...args) {
+    _origUpdateCartUI.apply(this, args);
+    initPromoBox();
+  };
+  }
+      
       
       
 

@@ -592,14 +592,17 @@ function initPromoBox() {
       const list = document.getElementById("menuList");
       const breakfastAllowed = isBreakfastWindow();
       list.innerHTML = "";
-  const clrBtn = document.getElementById("clearSearchBtn");
+    const clrBtn = document.getElementById("clearSearchBtn");
   if (clrBtn) clrBtn.style.display = q ? "block" : "none";
   window.filterMenu = renderMenu;
   window.clearSearch = function() {
     const inp = document.getElementById("searchInput");
     if (inp) inp.value = "";
+    currentCategory = "All";
+    document.querySelectorAll(".cat-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
     renderMenu();
   };
+      
       
       menuData
         .filter(i => breakfastAllowed ? true : i.cat !== "Breakfast")
@@ -652,11 +655,13 @@ function initPromoBox() {
       
 
     function updateQty(id, change) {
-      cart[id] = (cart[id] || 0) + change;
-      if (cart[id] <= 0) delete cart[id];
-      renderMenu();
-      updateCartUI();
+  if (!id || !findVariant(id)) return;
+  cart[id] = (cart[id] || 0) + change;
+  if (cart[id] <= 0) delete cart[id];
+  renderMenu();
+  updateCartUI();
     }
+      
 
     function updateCartUI() {
       let totalItems = 0, subTotal = 0;
@@ -874,14 +879,19 @@ function initPromoBox() {
   const TG_TOKEN = "9282284525:AAHsllCj74GEstx6aMbqqbuCcUzj5zy28-8";
   const TG_CHAT  = "-1006034701691";
     const TG_HOST  = "https://" + "api.telegram.org/bot";
-  const tgReplyMarkup = JSON.stringify({
-    inline_keyboard: [[
-      { text: "🛵 On the Way", callback_data: "way_" + orderId },
-      { text: "✅ Delivered", callback_data: "del_" + orderId }
-    ]]
+    const tgReplyMarkup = JSON.stringify({
+    inline_keyboard: [
+      [
+        { text: "👨‍🍳 Order Ready", callback_data: "rdy_" + orderId },
+        { text: "🛵 On the Way", callback_data: "way_" + orderId }
+      ],
+      [
+        { text: "✅ Delivered", callback_data: "del_" + orderId }
+      ]
+    ]
   });
   const tgUrl = TG_HOST + TG_TOKEN + "/sendMessage?chat_id=" + TG_CHAT + "&text=" + encodeURIComponent(msg) + "&reply_markup=" + encodeURIComponent(tgReplyMarkup);
-
+     
   fetch(tgUrl)
     
     .then(r => r.json())
@@ -913,13 +923,16 @@ function switchBottomTab(tab) {
   const activeBtn = document.getElementById("navTab_" + tab);
   if (activeBtn) activeBtn.classList.add("active");
 
-    if (tab === "home") {
+      if (tab === "home") {
     closeCart();
     closeLastOrderModal();
     const sInp = document.getElementById("searchInput");
-    if (sInp && sInp.value) { sInp.value = ""; renderMenu(); }
+    if (sInp) sInp.value = "";
+    currentCategory = "All";
+    document.querySelectorAll(".cat-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+    renderMenu();
     window.scrollTo({ top: 0, behavior: "smooth" });
-      
+        
   } else if (tab === "order") {
     closeCart();
     openMyOrdersPage();
@@ -987,16 +1000,19 @@ function openMyOrdersPage() {
     const isLatest = idx === 0;
     const canCancel = isLatest && !ord.cancelled && elapsedSec < 120;
 
-    let statusBadge = "";
+        let statusBadge = "";
     if (ord.cancelled) {
       statusBadge = `<span style="background:#fee2e2;color:#b91c1c;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">❌ Cancelled</span>`;
-    } else if (elapsedSec < readyLimit) {
-      statusBadge = `<span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">👨‍🍳 Preparing Order...</span>`;
-    } else if (elapsedSec <= (readyLimit + 180)) {
-      statusBadge = `<span style="background:#dcfce7;color:#166534;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">✅ Order Ready!</span>`;
+    } else if (ord.liveStatus === "delivered") {
+      statusBadge = `<span style="background:#dcfce7;color:#166534;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">✅ Delivered</span>`;
+    } else if (ord.liveStatus === "ontheway") {
+      statusBadge = `<span style="background:#dbeafe;color:#1d4ed8;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">🛵 On the Way</span>`;
+    } else if (ord.liveStatus === "ready") {
+      statusBadge = `<span style="background:#dcfce7;color:#166534;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">👨‍🍳 Order Ready</span>`;
     } else {
-      statusBadge = `<span style="background:#f1f5f9;color:#334155;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">✅ Order Completed</span>`;
+      statusBadge = `<span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">👨‍🍳 Preparing Order...</span>`;
     }
+    
 
     cardsHtml += `
       <div style="background:#fff;border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,0.05);border:1px solid #e5e7eb;">

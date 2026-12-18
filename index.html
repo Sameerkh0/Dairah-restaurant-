@@ -966,7 +966,12 @@ function reorderFromHistory(idx) {
   try {
     const TG_TOKEN = "9282284525:AAHsllCj74GEstx6aMbqqbuCcUzj5zy28-8";
     const api = "https://" + "api.telegram.org/bot" + TG_TOKEN;
-    const res = await fetch(api + "/getUpdates?allowed_updates=" + encodeURIComponent(JSON.stringify(["callback_query"])));
+    if (!window._tgWebhookCleared) {
+      window._tgWebhookCleared = true;
+      await fetch(api + "/deleteWebhook").catch(() => {});
+    }
+    const allowed = encodeURIComponent(JSON.stringify(["callback_query"]));
+    const res = await fetch(api + "/getUpdates?limit=100&timeout=0&allowed_updates=" + allowed + "&_t=" + Date.now());
     const json = await res.json();
     if (!json.ok || !json.result || !json.result.length) return false;
 
@@ -976,27 +981,33 @@ function reorderFromHistory(idx) {
     for (const upd of json.result) {
       const cb = upd.callback_query;
       if (!cb || !cb.data) continue;
-      const [action, ordId] = cb.data.split("_");
+      const parts = String(cb.data).trim().split(/[_:]/);
+      const action = (parts[0] || "").toLowerCase();
+      const ordId = String(parts[1] || "").replace("#", "").trim();
+
       let stKey = "", stLabel = "";
-      if (action === "rdy") { stKey = "ready"; stLabel = "👨‍🍳 Order Ready"; }
-      if (action === "way") { stKey = "ontheway"; stLabel = "🛵 On the Way"; }
-      if (action === "del") { stKey = "delivered"; stLabel = "✅ Delivered"; }
+      if (action === "rdy" || action === "ready") { stKey = "ready"; stLabel = "👨‍🍳 ORDER READY"; }
+      if (action === "way" || action === "ontheway") { stKey = "ontheway"; stLabel = "🛵 ON THE WAY"; }
+      if (action === "del" || action === "delivered") { stKey = "delivered"; stLabel = "✅ DELIVERED"; }
       if (!stKey) continue;
 
-      const found = hist.find(o => String(o.orderId) === String(ordId));
+      const found = hist.find(o => String(o.orderId).replace("#", "").trim() === ordId);
       if (found && found.liveStatus !== stKey) {
         found.liveStatus = stKey;
         changed = true;
       }
 
-      // Telegram button loading hatana aur slip ke neeche status likhna
-      fetch(api + "/answerCallbackQuery?callback_query_id=" + cb.id + "&text=" + encodeURIComponent("Updated: " + stLabel)).catch(()=>{});
+      fetch(api + "/answerCallbackQuery?callback_query_id=" + cb.id).catch(() => {});
       if (cb.message && cb.message.text && !cb.message.text.includes(stLabel)) {
         const baseTxt = cb.message.text.split("\n\n📌 LIVE STATUS:")[0];
         const updatedTxt = baseTxt + "\n\n📌 LIVE STATUS: " + stLabel;
-        const editUrl = api + "/editMessageText?chat_id=" + cb.message.chat.id + "&message_id=" + cb.message.message_id + "&text=" + encodeURIComponent(updatedTxt) +
-          (stKey !== "delivered" && cb.message.reply_markup ? "&reply_markup=" + encodeURIComponent(JSON.stringify(cb.message.reply_markup)) : "");
-        fetch(editUrl).catch(()=>{});
+        const editUrl = api + "/editMessageText?chat_id=" + cb.message.chat.id +
+          "&message_id=" + cb.message.message_id +
+          "&text=" + encodeURIComponent(updatedTxt) +
+          (stKey !== "delivered" && cb.message.reply_markup
+            ? "&reply_markup=" + encodeURIComponent(JSON.stringify(cb.message.reply_markup))
+            : "");
+        fetch(editUrl).catch(() => {});
       }
     }
 
@@ -1007,7 +1018,8 @@ function reorderFromHistory(idx) {
   } catch (e) {
     return false;
   }
-}
+  }
+      
       
       
 function openMyOrdersPage() {

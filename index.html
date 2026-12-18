@@ -1085,8 +1085,7 @@ function closeLastOrderModal() {
 function cancelCustomerOrder() {
   const data = JSON.parse(localStorage.getItem("dairah_customer_last_order") || "null");
   if (!data || data.cancelled) return;
-  if (!confirm("Kya aap sach me ye order cancel karna chahte hain?")) return;
-
+  
     data.cancelled = true;
   localStorage.setItem("dairah_customer_last_order", JSON.stringify(data));
   let histArr = JSON.parse(localStorage.getItem("tastro_order_history") || "[]");

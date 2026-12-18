@@ -353,7 +353,7 @@
 // ========================================================
 // 🎟️ TASTRO 2-BOX SMART PROMO + 3-LAYER PHONE LOCK ENGINE
 // ========================================================
-const PROMO_SYSTEM = "OF";         // [ BOX 1 ] "ON" = Chalu | "OFF" = App se gayab
+const PROMO_SYSTEM = "ON";         // [ BOX 1 ] "ON" = Chalu | "OFF" = App se gayab
 const PROMO_CODE   = "CHAAT50";   // [ BOX 2 ] Koi bhi naam + % number (e.g. SAMEER10, GEMINI50)
 
 // 1. Code ke aakhiri number se automatic % nikalna
@@ -394,48 +394,68 @@ let activePromoPercent = 0;
 let activePromoDiscount = 0;
 let appliedPromoCode = "";
 
-// 3. 3-Layer Phone & Number Check
-function isPhonePromoLocked(phone = "") {
-  if (localStorage.getItem("dairah_promo_used") === "true") return true;
-  const usedDevices = JSON.parse(localStorage.getItem("tastro_used_devices") || "[]");
-  if (usedDevices.includes(CURRENT_DEVICE_ID)) return true;
+// 3. Active Campaign Lock (Current PROMO_CODE tab tak block rahega jab tak naya code issue na ho)
+function isPhonePromoLocked(phone = "", codeToCheck = "") {
+  const activeCode = String(PROMO_CODE || "").trim().toUpperCase();
+  const target = String(codeToCheck || activeCode).trim().toUpperCase();
+  if (!activeCode || target !== activeCode) return false;
+
+  const lockState = JSON.parse(localStorage.getItem("tastro_active_promo_lock") || "null");
+  if (!lockState || lockState.code !== activeCode) {
+    // Naya code issue ho gaya hai, purana lock ignore karo
+    return false;
+  }
+
+  if (lockState.localUsed) return true;
+  if ((lockState.devices || []).includes(CURRENT_DEVICE_ID)) return true;
   if (phone) {
-    const cleanPhone = String(phone).replace(/\D/g, "").slice(-9);
-    const usedPhones = JSON.parse(localStorage.getItem("tastro_used_phones") || "[]");
-    if (cleanPhone && usedPhones.includes(cleanPhone)) return true;
+    const cleanPhone = String(phone).replace(/\D/g, "");
+    if (cleanPhone && (lockState.phones || []).includes(cleanPhone)) return true;
   }
   return false;
 }
 
 function lockPhonePromo(phone = "") {
-  localStorage.setItem("dairah_promo_used", "true");
-  const usedDevices = JSON.parse(localStorage.getItem("tastro_used_devices") || "[]");
-  if (!usedDevices.includes(CURRENT_DEVICE_ID)) {
-    usedDevices.push(CURRENT_DEVICE_ID);
-    localStorage.setItem("tastro_used_devices", JSON.stringify(usedDevices));
+  const activeCode = String(PROMO_CODE || "").trim().toUpperCase();
+  if (!activeCode) return;
+
+  let lockState = JSON.parse(localStorage.getItem("tastro_active_promo_lock") || "null");
+  if (!lockState || lockState.code !== activeCode) {
+    lockState = { code: activeCode, devices: [], phones: [], localUsed: false };
+  }
+
+  lockState.localUsed = true;
+  if (!lockState.devices.includes(CURRENT_DEVICE_ID)) {
+    lockState.devices.push(CURRENT_DEVICE_ID);
   }
   if (phone) {
-    const cleanPhone = String(phone).replace(/\D/g, "").slice(-9);
-    const usedPhones = JSON.parse(localStorage.getItem("tastro_used_phones") || "[]");
-    if (cleanPhone && !usedPhones.includes(cleanPhone)) {
-      usedPhones.push(cleanPhone);
-      localStorage.setItem("tastro_used_phones", JSON.stringify(usedPhones));
+    const cleanPhone = String(phone).replace(/\D/g, "");
+    if (cleanPhone && !lockState.phones.includes(cleanPhone)) {
+      lockState.phones.push(cleanPhone);
     }
   }
+  localStorage.setItem("tastro_active_promo_lock", JSON.stringify(lockState));
 }
 
 function initPromoBox() {
-  const box = document.getElementById("tastroPromoCard");
+  const box = document.getElementById("tastroPromoBox");
   if (!box) return;
 
-  const autoPct = getPercentFromCode(PROMO_CODE);
+  const targetCode = PROMO_CODE.trim().toUpperCase();
+  const autoPct = getPercentFromCode(targetCode);
 
-  if (PROMO_SYSTEM.toUpperCase() !== "ON" || autoPct <= 0) {
+  if (PROMO_SYSTEM.toUpperCase() !== "ON" || !targetCode || autoPct <= 0) {
     box.style.display = "none";
     activePromoPercent = 0;
     activePromoDiscount = 0;
     appliedPromoCode = "";
     return;
+  }
+
+  // Agar index.html mein code badal gaya hai toh purana lock turant clear kar do
+  const prevLock = JSON.parse(localStorage.getItem("tastro_active_promo_lock") || "null");
+  if (prevLock && prevLock.code !== targetCode) {
+    localStorage.removeItem("tastro_active_promo_lock");
   }
 
   box.style.display = "block";
@@ -446,14 +466,14 @@ function initPromoBox() {
   const msg = document.getElementById("promoStatusMsg");
   const btn = document.getElementById("promoApplyBtn");
 
-  if (isPhonePromoLocked()) {
+  if (isPhonePromoLocked("", targetCode)) {
     input.value = "";
     input.disabled = true;
     input.placeholder = "Offer Already Used on This Phone";
     btn.disabled = true;
     btn.innerText = "Used";
     btn.style.background = "#9ca3af";
-    msg.innerHTML = "ℹ️ 1st-order promo has already been redeemed on this phone.";
+    msg.innerHTML = `ℹ️ Promo <b>${targetCode}</b> has already been used on this phone.`;
     msg.style.background = "#f3f4f6";
     msg.style.color = "#4b5563";
     activePromoPercent = 0;
@@ -462,15 +482,16 @@ function initPromoBox() {
     return;
   }
 
-  if (!appliedPromoCode) {
-    input.value = PROMO_CODE.trim().toUpperCase();
+  input.disabled = false;
+  btn.disabled = false;
+  if (!appliedPromoCode || appliedPromoCode !== targetCode) {
+    input.value = targetCode;
     applyPromoCode(true);
   }
 }
 
-  function applyPromoCode(isAuto = false) {
+function applyPromoCode(isAuto = false) {
   if (PROMO_SYSTEM.toUpperCase() !== "ON") return;
-
   const input = document.getElementById("promoInput");
   const msg = document.getElementById("promoStatusMsg");
   const btn = document.getElementById("promoApplyBtn");
@@ -478,23 +499,7 @@ function initPromoBox() {
   const targetCode = PROMO_CODE.trim().toUpperCase();
   const autoPct = getPercentFromCode(targetCode);
 
-  if (isPhonePromoLocked()) {
-    msg.innerHTML = "❌ Sorry! Valid once per phone only.";
-    msg.style.background = "#fee2e2";
-    msg.style.color = "#b91c1c";
-    return;
-  }
-
-  if (enteredCode === targetCode && autoPct > 0) {
-    appliedPromoCode = targetCode;
-    activePromoPercent = autoPct;
-    btn.innerText = "Applied ✓";
-    btn.style.background = "#1B5E3A";
-    msg.style.background = "#dcfce7";
-    msg.style.color = "#166534";
-    msg.innerHTML = `🎉 ${activePromoPercent}% Discount (${appliedPromoCode}) Applied!`;
-    if (!isAuto && typeof updateCartUI === "function") updateCartUI();
-  } else {
+  if (enteredCode !== targetCode || autoPct <= 0) {
     appliedPromoCode = "";
     activePromoPercent = 0;
     activePromoDiscount = 0;
@@ -503,8 +508,26 @@ function initPromoBox() {
     msg.style.color = "#b91c1c";
     msg.innerHTML = "❌ Invalid Promo Code";
     if (!isAuto && typeof updateCartUI === "function") updateCartUI();
+    return;
   }
+
+  if (isPhonePromoLocked("", targetCode)) {
+    msg.innerHTML = "❌ Sorry! This promo code is valid once per phone.";
+    msg.style.background = "#fee2e2";
+    msg.style.color = "#b91c1c";
+    return;
+  }
+
+  appliedPromoCode = targetCode;
+  activePromoPercent = autoPct;
+  btn.innerText = "Applied ✓";
+  btn.style.background = "#1B5E3A";
+  msg.style.background = "#dcfce7";
+  msg.style.color = "#166534";
+  msg.innerHTML = `🎉 <b>${activePromoPercent}% OFF</b> (${targetCode}) applied automatically!`;
+  if (!isAuto && typeof updateCartUI === "function") updateCartUI();
 }
+      
       
 
       

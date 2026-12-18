@@ -638,13 +638,29 @@ function initPromoBox() {
         }
       }
 
-      const gst = Math.round(subTotal * GST_RATE), del = subTotal > 0 ? DELIVERY_FEE : 0, grand = subTotal + gst + del;
-      document.getElementById("subTotalText").innerText = `AED ${subTotal}`;
-      document.getElementById("gstText").innerText = `AED ${gst}`;
-      document.getElementById("deliveryFeeText").innerText = del === 0 ? "FREE" : `AED ${del}`;
-      document.getElementById("grandTotalText").innerText = `AED ${grand}`;
-      document.getElementById("placeOrderBtn").innerText = `✅ Place Order (AED ${grand})`;
+        activePromoDiscount = (PROMO_SYSTEM.toUpperCase() === "ON" && appliedPromoCode && !isPhonePromoLocked())
+    ? Math.round((subTotal * activePromoPercent) / 100)
+    : 0;
+  const discountedSub = subTotal - activePromoDiscount;
+  const gst = Math.round(discountedSub * GST_RATE);
+  const grandTotal = discountedSub + gst + DELIVERY_FEE;
+
+  const promoRow = document.getElementById("promoBillRow");
+  if (promoRow) {
+    if (activePromoDiscount > 0) {
+      promoRow.style.display = "flex";
+      document.getElementById("promoDiscountVal").innerText = `-AED ${activePromoDiscount} (${activePromoPercent}%)`;
+    } else {
+      promoRow.style.display = "none";
     }
+  }
+
+  document.getElementById("subTotalText").innerText = `AED ${subTotal}`;
+  document.getElementById("gstText").innerText = `AED ${gst}`;
+  document.getElementById("deliveryFeeText").innerText = DELIVERY_FEE === 0 ? "FREE" : `AED ${DELIVERY_FEE}`;
+  document.getElementById("grandTotalText").innerText = `AED ${grandTotal}`;
+  document.getElementById("placeOrderBtn").innerText = `Place Order (AED ${grandTotal})`;
+  }  
 
       
 
@@ -760,8 +776,9 @@ function placeOrder() {
     : `💳 PAID ONLINE / CARD (AED ${grandTotal})`;
   const delLine = DELIVERY_FEE === 0 ? "FREE" : `AED ${DELIVERY_FEE}`;
 
-  const msg = `New Order - Dairah Restaurant (#${orderId})\nOrder Type: Home Delivery\nPayment: ${selectedPayment === "COD" ? "💵 CASH ON DELIVERY (COD)" : "💳 CARD / ONLINE"}\n\n${itemsList}\nSubtotal: AED ${subTotal}\nGST (5%): AED ${gst}\nDelivery Charge: ${delLine}\nGrand Total: AED ${grandTotal}\n\n========================\n🛵 RIDER DELIVERY SLAB\n========================\nRestaurant Name: Dairah Restaurant\nOrder: ${payLine}\nCustomer Name: ${name}\nCustomer Phone: ${phone}\nArea Name: ${area}\nBuilding Name: ${building}\nRoom / Villa Number: ${room || "N/A"}\nInstructions / Note: ${noteText || "None"}${userLocationLink ? '\nMap Location Pin:\n' + userLocationLink : ''}`;
-
+    const promoSlipLine = activePromoDiscount > 0 ? `\n🎟️ Promo (${appliedPromoCode} - ${activePromoPercent}%): -AED ${activePromoDiscount}\n📱 Device ID: ${CURRENT_DEVICE_ID}` : "";
+  const msg = `New Order - Dairah Restaurant (#${orderId})\nOrder Type: Home Delivery\nPayment: ${selectedPayment === "COD" ? "💵 CASH ON DELIVERY (COD)" : "💳 CARD / ONLINE"}\n\n${itemsList}\nSubtotal: AED ${subTotal}${promoSlipLine}\nGST (5%): AED ${gst}\nDelivery Charge: ${delLine}\nGrand Total: AED ${grandTotal}\n\n========================\n🛵 RIDER DELIVERY SLAB\n========================\nRestaurant Name: Dairah Restaurant\nOrder: ${payLine}\nCustomer Name: ${name}\nCustomer Phone: ${phone}\nArea Name: ${area}\nBuilding Name: ${building}\nRoom / Villa Number: ${room || "N/A"}\nInstructions / Note: ${noteText || "None"}${userLocationLink ? '\nMap Location Pin:\n' + userLocationLink : ''}`;
+  
   const readyAfterSec = 300 + Math.floor(Math.random() * 120);
   const lastOrderObj = {
     orderId, timeNow, placedAt: Date.now(), readyAfterSec,

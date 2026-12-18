@@ -154,7 +154,28 @@
 .promo-dots { position: absolute; bottom: 8px; right: 12px; display: flex; gap: 5px; background: rgba(0,0,0,0.35); padding: 4px 8px; border-radius: 12px; }
 .promo-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.5); transition: 0.3s; }
 .promo-dot.active { width: 16px; border-radius: 4px; background: #fff; }
-  
+    /* === 3-BUTTON BOTTOM NAVIGATION BAR === */
+    #homeScreen { padding-bottom: 84px !important; }
+    .floating-cart { bottom: 72px !important; }
+    .tastro-bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: #ffffff; border-top: 1px solid #e5e7eb;
+      display: flex; justify-content: space-around; align-items: center;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06); z-index: 999;
+    }
+    .tastro-nav-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: none; border: none; color: #6b7280; font-size: 11px; font-weight: 600;
+      gap: 3px; cursor: pointer; position: relative; padding: 6px 0;
+    }
+    .tastro-nav-item.active { color: #1B5E3A; font-weight: 700; }
+    .tastro-nav-badge {
+      position: absolute; top: 2px; right: calc(50% - 18px);
+      background: #1B5E3A; color: #fff; font-size: 10px; font-weight: 700;
+      min-width: 16px; height: 16px; border-radius: 99px;
+      display: none; align-items: center; justify-content: center; padding: 0 4px;
+    }
+    
   </style>
 </head>
 <body>
@@ -212,7 +233,23 @@
       <strong id="cartSummaryText">🛒 0 Items | AED 0</strong>
       <strong>View Cart →</strong>
     </div>
-  </div>
+    <!-- 📱 3-BUTTON BOTTOM NAVIGATION BAR -->
+    <div class="tastro-bottom-nav" id="tastroBottomNav">
+      <button type="button" class="tastro-nav-item active" id="navTab_home" onclick="switchBottomTab('home')">
+        <span style="font-size:18px;">🏠</span>
+        <span>Home</span>
+      </button>
+      <button type="button" class="tastro-nav-item" id="navTab_order" onclick="switchBottomTab('order')">
+        <span style="font-size:18px;">🧾</span>
+        <span>My Order</span>
+      </button>
+      <button type="button" class="tastro-nav-item" id="navTab_cart" onclick="switchBottomTab('cart')">
+        <span style="font-size:18px;">🛒</span>
+        <span class="tastro-nav-badge" id="navCartBadge">0</span>
+        <span>Cart</span>
+      </button>
+    </div>
+   </div>
 
   <div class="cart-screen" id="cartScreen">
     <div class="cart-header">
@@ -631,7 +668,9 @@ function initPromoBox() {
           bar.style.display = "flex";
           bar.classList.add("show");
           document.getElementById("cartSummaryText").innerText = `🛒 ${totalItems} Item${totalItems > 1 ? 's' : ''} | AED ${subTotal}`;
-        } else {
+         const navBadge = document.getElementById("navCartBadge");
+          if (navBadge) { navBadge.innerText = totalItems; navBadge.style.display = totalItems > 0 ? "flex" : "none"; }
+          } else {
           bar.style.display = "none";
           bar.classList.remove("show");
           closeCart();
@@ -786,6 +825,11 @@ function placeOrder() {
     itemsList, subTotal, gst, grandTotal, payment: selectedPayment, noteText
   };
   localStorage.setItem("dairah_customer_last_order", JSON.stringify(lastOrderObj));
+   lastOrderObj.cartSnapshot = Object.assign({}, cart);
+  localStorage.setItem("dairah_customer_last_order", JSON.stringify(lastOrderObj));
+  let histList = JSON.parse(localStorage.getItem("tastro_order_history") || "[]");
+  histList.unshift(lastOrderObj);
+  localStorage.setItem("tastro_order_history", JSON.stringify(histList.slice(0, 5)));
   if (activePromoDiscount > 0) {
     lockPhonePromo(phone);
   }
@@ -824,98 +868,175 @@ function placeOrder() {
   }, 600);
 }
 
-function updateLiveOrderBanner() {
-  const data = JSON.parse(localStorage.getItem("dairah_customer_last_order") || "null");
-  let floatBar = document.getElementById("floatingLiveOrderBar");
+function switchBottomTab(tab) {
+  document.querySelectorAll(".tastro-nav-item").forEach(el => el.classList.remove("active"));
+  const activeBtn = document.getElementById("navTab_" + tab);
+  if (activeBtn) activeBtn.classList.add("active");
 
-  if (!data || data.cancelled) {
-    if (floatBar) floatBar.remove();
-    return;
+  if (tab === "home") {
+    closeCart();
+    closeLastOrderModal();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else if (tab === "order") {
+    closeCart();
+    openMyOrdersPage();
+  } else if (tab === "cart") {
+    const count = Object.values(cart).reduce((a, b) => a + b, 0);
+    if (count <= 0) {
+      alert("Your cart is empty! Please add items first.");
+      switchBottomTab("home");
+      return;
+    }
+    openCart();
   }
-
-  const elapsedSec = Math.floor((Date.now() - (data.placedAt || 0)) / 1000);
-  const readyLimit = data.readyAfterSec || 330;
-
-  if (elapsedSec > 1500) {
-    if (floatBar) floatBar.remove();
-    return;
-  }
-
-  const isReady = elapsedSec >= readyLimit;
-  const canCancel = elapsedSec < 120;
-
-  const statusHtml = isReady
-    ? `<span style="background:#dcfce7;color:#14532d;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800;">✅ Order Ready!</span>`
-    : `<span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800;">👨‍🍳 Preparing Order...</span>`;
-
-  const rightBtnHtml = canCancel
-    ? `<button onclick="event.stopPropagation(); cancelCustomerOrder();" style="background:#dc2626;color:#fff;border:none;padding:7px 11px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;">❌ Cancel (${120 - elapsedSec}s)</button>`
-    : `<span style="font-size:11px;font-weight:800;color:#156634;background:#e8f5ec;padding:6px 10px;border-radius:10px;">View Slip ›</span>`;
-
-  if (!floatBar) {
-    floatBar = document.createElement("div");
-    floatBar.id = "floatingLiveOrderBar";
-    floatBar.style.cssText = "position:fixed;top:10px;left:12px;right:12px;z-index:9990;max-width:460px;margin:0 auto;";
-    document.body.appendChild(floatBar);
-  }
-
-  floatBar.innerHTML = `
-    <div onclick="openLastOrderModal(false)" style="background:#ffffff;border:1.5px solid #156634;border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,0.14);cursor:pointer;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div>
-          <div style="margin-bottom:4px;">${statusHtml}</div>
-          <div style="font-size:12px;color:#374151;font-weight:800;">Order #${data.orderId} • AED ${data.grandTotal}</div>
-        </div>
-        <div>${rightBtnHtml}</div>
-      </div>
-      <div style="text-align:center;font-size:10px;color:#6b7280;margin-top:6px;padding-top:5px;border-top:1px dashed #e5e7eb;font-weight:600;">Tap to View Full Receipt ›</div>
-    </div>
-  `;
 }
-      
-  function openLastOrderModal(isNew = false) {
-  const data = JSON.parse(localStorage.getItem("dairah_customer_last_order") || "null");
-  if (!data) {
-    alert("Abhi tak koi order save nahi hai!");
+
+function updateLiveOrderBanner() {
+  const floatBar = document.getElementById("floatingLiveOrderBar");
+  if (floatBar) floatBar.remove();
+}
+
+function reorderFromHistory(idx) {
+  const history = JSON.parse(localStorage.getItem("tastro_order_history") || "[]");
+  const ord = history[idx];
+  if (!ord || !ord.cartSnapshot) {
+    alert("Sorry, items for this older order cannot be auto-loaded.");
     return;
   }
+  cart = JSON.parse(JSON.stringify(ord.cartSnapshot));
+  appliedPromoCode = "";
+  activePromoDiscount = 0;
+  renderMenu();
+  updateCartUI();
+  closeLastOrderModal();
+  openCart();
+}
+
+function openMyOrdersPage() {
+  let history = JSON.parse(localStorage.getItem("tastro_order_history") || "[]");
+  const latestSingle = JSON.parse(localStorage.getItem("dairah_customer_last_order") || "null");
+  if (latestSingle && (!history.length || history[0].orderId !== latestSingle.orderId)) {
+    history.unshift(latestSingle);
+    history = history.slice(0, 5);
+    localStorage.setItem("tastro_order_history", JSON.stringify(history));
+  }
+
   let modal = document.getElementById("lastOrderModal");
   if (!modal) {
     modal = document.createElement("div");
     modal.id = "lastOrderModal";
-    modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";
+    modal.style.cssText = "position:fixed;inset:0;background:#f8fafc;z-index:998;overflow-y:auto;padding:16px 16px 88px;display:block;";
     document.body.appendChild(modal);
+  } else {
+    modal.style.cssText = "position:fixed;inset:0;background:#f8fafc;z-index:998;overflow-y:auto;padding:16px 16px 88px;display:block;";
   }
-  modal.style.display = "flex";
 
-  const elapsedSec = Math.floor((Date.now() - (data.placedAt || 0)) / 1000);
-  const canCancel = !data.cancelled && elapsedSec < 120;
-
-  let bannerHtml = "";
-  if (data.cancelled) {
-    bannerHtml = '<div style="background:#fee2e2;color:#991b1b;padding:10px;border-radius:12px;text-align:center;font-weight:800;margin-bottom:12px;">❌ Order Cancelled & Removed from Kitchen</div>';
-  } else if (isNew) {
-    bannerHtml = '<div style="background:#dcfce7;color:#14532d;padding:10px;border-radius:12px;text-align:center;font-weight:800;margin-bottom:12px;">✅ Order Sent to Dairah Kitchen!</div>';
+  if (!history.length) {
+    modal.innerHTML = `
+      <div style="max-width:480px;margin:0 auto;text-align:center;padding-top:80px;">
+        <div style="font-size:42px;margin-bottom:10px;">🧾</div>
+        <h3 style="margin:0 0 6px;color:#111827;">No Orders Yet</h3>
+        <p style="font-size:13px;color:#6b7280;margin-bottom:18px;">Your last 5 orders will appear here automatically.</p>
+        <button onclick="switchBottomTab('home')" style="background:#1B5E3A;color:#fff;border:none;padding:12px 24px;border-radius:12px;font-weight:700;cursor:pointer;">Explore Menu</button>
+      </div>`;
+    return;
   }
+
+  let cardsHtml = "";
+  history.forEach((ord, idx) => {
+    const elapsedSec = Math.floor((Date.now() - ord.placedAt) / 1000);
+    const readyLimit = ord.readyAfterSec || 360;
+    const isLatest = idx === 0;
+    const canCancel = isLatest && !ord.cancelled && elapsedSec < 120;
+
+    let statusBadge = "";
+    if (ord.cancelled) {
+      statusBadge = `<span style="background:#fee2e2;color:#b91c1c;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">❌ Cancelled</span>`;
+    } else if (elapsedSec < readyLimit) {
+      statusBadge = `<span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">👨‍🍳 Preparing Order...</span>`;
+    } else if (elapsedSec <= (readyLimit + 180)) {
+      statusBadge = `<span style="background:#dcfce7;color:#166534;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">✅ Order Ready!</span>`;
+    } else {
+      statusBadge = `<span style="background:#f1f5f9;color:#334155;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">✅ Order Completed</span>`;
+    }
+
+    cardsHtml += `
+      <div style="background:#fff;border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,0.05);border:1px solid #e5e7eb;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+          <div>${statusBadge}</div>
+          ${canCancel ? `<button id="myOrderCancelBtn" onclick="cancelCustomerOrder()" style="background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">❌ Cancel (${120 - elapsedSec}s)</button>` : `<span style="font-size:11px;color:#6b7280;">${ord.timeNow || ""}</span>`}
+        </div>
+        <div style="font-size:14px;font-weight:800;color:#111827;margin-bottom:6px;">Order #${ord.orderId} • AED ${ord.grandTotal}</div>
+        <pre style="background:#f8fafc;padding:8px 10px;border-radius:10px;font-size:12px;font-family:inherit;white-space:pre-wrap;margin:0 0 10px;color:#374151;">${ord.itemsList}</pre>
+        <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #e5e7eb;padding-top:10px;">
+          <span style="font-size:12px;color:#6b7280;">${ord.area || "Dubai"}</span>
+          <button type="button" onclick="reorderFromHistory(${idx})" style="background:#1B5E3A;color:#fff;border:none;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;">🔄 Reorder</button>
+        </div>
+      </div>`;
+  });
 
   modal.innerHTML = `
-    <div style="background:#fff;width:100%;max-width:380px;border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,0.2);">
-      ${bannerHtml}
-      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #ccc;padding-bottom:8px;margin-bottom:10px;">
-        <strong style="font-size:16px;color:#156634;">🧾 Last Order #${data.orderId}</strong>
-        <span style="font-size:12px;color:#666;">${data.timeNow}</span>
+    <div style="max-width:480px;margin:0 auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0;font-size:18px;color:#111827;">My Orders (Last 5)</h2>
+          <span style="font-size:12px;color:#6b7280;">Dairah Restaurant • Deira, Dubai</span>
+        </div>
+        <button onclick="switchBottomTab('home')" style="background:#e5e7eb;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">✕ Close</button>
       </div>
-      <div style="font-size:13px;margin-bottom:8px;"><b>${data.name}</b> (${data.phone})<br/><span style="color:#555;">📍 ${data.fullAddr}</span></div>
-      <pre style="background:#f8fafc;padding:10px;border-radius:10px;font-family:inherit;font-size:13px;white-space:pre-wrap;margin-bottom:10px;">${data.itemsList}</pre>
-      <div style="font-size:13px;border-top:1px dashed #ccc;padding-top:8px;">
-        <div style="display:flex;justify-content:space-between;"><span>Subtotal:</span><span>AED ${data.subTotal}</span></div>
-        <div style="display:flex;justify-content:space-between;"><span>VAT (5%):</span><span>AED ${data.gst}</span></div>
-        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px;color:#156634;margin-top:4px;"><span>Grand Total (${data.payment}):</span><span>AED ${data.grandTotal}</span></div>
+      ${cardsHtml}
+    </div>`;
+
+  if (cancelTimerInterval) clearInterval(cancelTimerInterval);
+  const latest = history[0];
+  if (latest && !latest.cancelled && Math.floor((Date.now() - latest.placedAt) / 1000) < 120) {
+    cancelTimerInterval = setInterval(() => {
+      const left = 120 - Math.floor((Date.now() - latest.placedAt) / 1000);
+      const cBtn = document.getElementById("myOrderCancelBtn");
+      if (!cBtn) return clearInterval(cancelTimerInterval);
+      if (left <= 0) {
+        cBtn.remove();
+        clearInterval(cancelTimerInterval);
+      } else {
+        cBtn.innerText = `❌ Cancel (${left}s)`;
+      }
+    }, 1000);
+  }
+}
+
+function openLastOrderModal(isNew = false) {
+  if (!isNew) {
+    openMyOrdersPage();
+    return;
+  }
+  const data = JSON.parse(localStorage.getItem("dairah_customer_last_order") || "null");
+  if (!data) return;
+
+  let modal = document.getElementById("lastOrderModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "lastOrderModal";
+    document.body.appendChild(modal);
+  }
+  modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;";
+
+  const elapsedSec = Math.floor((Date.now() - data.placedAt) / 1000);
+  const canCancel = !data.cancelled && elapsedSec < 120;
+
+  modal.innerHTML = `
+    <div style="background:#fff;width:100%;max-width:400px;border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+      <div style="background:#dcfce7;color:#166534;padding:10px;border-radius:12px;text-align:center;font-weight:800;font-size:15px;margin-bottom:12px;">✅ Order Sent to Dairah Kitchen!</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:16px;color:#111827;">🧾 Order #${data.orderId}</strong>
+        <span style="font-size:12px;color:#6b7280;">${data.timeNow}</span>
       </div>
-      ${canCancel ? `<button id="cancelOrderBtn" onclick="cancelCustomerOrder()" style="width:100%;margin-top:12px;background:#dc2626;color:#fff;border:none;padding:11px;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;">❌ Cancel Order (${120 - elapsedSec}s left)</button>` : ''}
-      <button onclick="closeLastOrderModal()" style="width:100%;margin-top:10px;background:#156634;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;">Close Receipt</button>
-    </div>
-  `;
+      <pre style="background:#f8fafc;padding:10px;border-radius:10px;font-size:13px;font-family:inherit;white-space:pre-wrap;margin:8px 0;">${data.itemsList}</pre>
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:16px;color:#1B5E3A;border-top:1px solid #e5e7eb;padding-top:10px;margin-bottom:14px;">
+        <span>Grand Total:</span><span>AED ${data.grandTotal}</span>
+      </div>
+      ${canCancel ? `<button id="cancelOrderBtn" onclick="cancelCustomerOrder()" style="width:100%;background:#dc2626;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:700;font-size:14px;margin-bottom:8px;cursor:pointer;">❌ Cancel Order (${120 - elapsedSec}s left)</button>` : ""}
+      <button onclick="closeLastOrderModal()" style="width:100%;background:#1B5E3A;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;">Close Receipt</button>
+    </div>`;
 
   if (cancelTimerInterval) clearInterval(cancelTimerInterval);
   if (canCancel) {
@@ -932,6 +1053,8 @@ function updateLiveOrderBanner() {
     }, 1000);
   }
 }
+      
+  
 
 function closeLastOrderModal() {
   if (cancelTimerInterval) clearInterval(cancelTimerInterval);

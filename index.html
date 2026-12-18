@@ -863,6 +863,7 @@ function placeOrder() {
     cart = {};
     updateCartUI();
     renderMenu();
+    const navBadge = document.getElementById("navCartBadge"); if (navBadge) { navBadge.innerText = "0"; navBadge.style.display = "none"; }
     closeCart();
     updateLiveOrderBanner();
     openLastOrderModal(true);

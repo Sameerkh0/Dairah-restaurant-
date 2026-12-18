@@ -589,8 +589,9 @@
 
   const TG_TOKEN = "9282284525:AAHsllCj74GEstx6aMbqqbuCcUzj5zy28-8";
   const TG_CHAT  = "9048218927";
-  const tgUrl = "https://telegram.org" + TG_TOKEN + "/sendMessage?chat_id=" + TG_CHAT + "&text=" + encodeURIComponent(msg);
-
+  const TG_HOST = "https://" + "api.telegram.org" + "/bot";
+  const tgUrl = TG_HOST + TG_TOKEN + "/sendMessage?chat_id=" + TG_CHAT + "&text=" + encodeURIComponent(msg);
+      
   const sender = new Image();
   sender.src = tgUrl;
 

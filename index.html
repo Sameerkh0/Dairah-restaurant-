@@ -964,7 +964,7 @@ function reorderFromHistory(idx) {
 }
   async function syncTelegramButtonClicks() {
   try {
-    const TG_TOKEN = "9282284525:AAHsllCj74GEs_...APNA_PURA_TG_TOKEN_YAHAN_DALEIN";
+    const TG_TOKEN = "9282284525:AAHsllCj74GEstx6aMbqqbuCcUzj5zy28-8";
     const api = "https://" + "api.telegram.org/bot" + TG_TOKEN;
     const res = await fetch(api + "/getUpdates?allowed_updates=" + encodeURIComponent(JSON.stringify(["callback_query"])));
     const json = await res.json();

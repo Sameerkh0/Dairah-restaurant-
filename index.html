@@ -962,7 +962,54 @@ function reorderFromHistory(idx) {
   closeLastOrderModal();
   openCart();
 }
+  async function syncTelegramButtonClicks() {
+  try {
+    const TG_TOKEN = "9282284525:AAHsllCj74GEs_...APNA_PURA_TG_TOKEN_YAHAN_DALEIN";
+    const api = "https://" + "api.telegram.org/bot" + TG_TOKEN;
+    const res = await fetch(api + "/getUpdates?allowed_updates=" + encodeURIComponent(JSON.stringify(["callback_query"])));
+    const json = await res.json();
+    if (!json.ok || !json.result || !json.result.length) return false;
 
+    let hist = JSON.parse(localStorage.getItem("tastro_order_history") || "[]");
+    let changed = false;
+
+    for (const upd of json.result) {
+      const cb = upd.callback_query;
+      if (!cb || !cb.data) continue;
+      const [action, ordId] = cb.data.split("_");
+      let stKey = "", stLabel = "";
+      if (action === "rdy") { stKey = "ready"; stLabel = "👨‍🍳 Order Ready"; }
+      if (action === "way") { stKey = "ontheway"; stLabel = "🛵 On the Way"; }
+      if (action === "del") { stKey = "delivered"; stLabel = "✅ Delivered"; }
+      if (!stKey) continue;
+
+      const found = hist.find(o => String(o.orderId) === String(ordId));
+      if (found && found.liveStatus !== stKey) {
+        found.liveStatus = stKey;
+        changed = true;
+      }
+
+      // Telegram button loading hatana aur slip ke neeche status likhna
+      fetch(api + "/answerCallbackQuery?callback_query_id=" + cb.id + "&text=" + encodeURIComponent("Updated: " + stLabel)).catch(()=>{});
+      if (cb.message && cb.message.text && !cb.message.text.includes(stLabel)) {
+        const baseTxt = cb.message.text.split("\n\n📌 LIVE STATUS:")[0];
+        const updatedTxt = baseTxt + "\n\n📌 LIVE STATUS: " + stLabel;
+        const editUrl = api + "/editMessageText?chat_id=" + cb.message.chat.id + "&message_id=" + cb.message.message_id + "&text=" + encodeURIComponent(updatedTxt) +
+          (stKey !== "delivered" && cb.message.reply_markup ? "&reply_markup=" + encodeURIComponent(JSON.stringify(cb.message.reply_markup)) : "");
+        fetch(editUrl).catch(()=>{});
+      }
+    }
+
+    if (changed) {
+      localStorage.setItem("tastro_order_history", JSON.stringify(hist));
+    }
+    return changed;
+  } catch (e) {
+    return false;
+  }
+}
+      
+      
 function openMyOrdersPage() {
   let history = JSON.parse(localStorage.getItem("tastro_order_history") || "[]");
   const latestSingle = JSON.parse(localStorage.getItem("dairah_customer_last_order") || "null");
@@ -971,7 +1018,7 @@ function openMyOrdersPage() {
     history = history.slice(0, 5);
     localStorage.setItem("tastro_order_history", JSON.stringify(history));
   }
-
+  syncTelegramButtonClicks().then(updated => { if (updated) openMyOrdersPage(); });
   let modal = document.getElementById("lastOrderModal");
   if (!modal) {
     modal = document.createElement("div");

@@ -575,9 +575,14 @@
   const orderId = Math.floor(1000 + Math.random() * 9000);
   const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const fullAddr = `${area}, ${building}${room ? ', Room/Villa: ' + room : ''}`;
+  const payLine = selectedPayment === "COD"
+    ? `💵 CASH ON DELIVERY (Collect AED ${grandTotal})`
+    : `💳 PAID ONLINE / CARD (AED ${grandTotal})`;
+  const delLine = DELIVERY_FEE === 0 ? "FREE" : `AED ${DELIVERY_FEE}`;
 
-  const msg = `NEW ORDER - DAIRAH RESTAURANT (#${orderId})\nCustomer: ${name}\nPhone: ${phone}\n${itemsList}Subtotal: AED ${subTotal}\nVAT (5%): AED ${gst}\nGrand Total: AED ${grandTotal} (${selectedPayment})\nAddress: ${fullAddr}${noteText ? '\nNote: ' + noteText : ''}${userLocationLink ? '\nMap: ' + userLocationLink : ''}`;
-
+  const msg = `New Order - Dairah Restaurant (#${orderId})\nOrder Type: Home Delivery\nPayment: ${selectedPayment === "COD" ? "💵 CASH ON DELIVERY (COD)" : "💳 CARD / ONLINE"}\n\n${itemsList}\nSubtotal: AED ${subTotal}\nGST (5%): AED ${gst}\nDelivery Charge: ${delLine}\nGrand Total: AED ${grandTotal}\n\n========================\n🛵 RIDER DELIVERY SLAB\n========================\nRestaurant Name: Dairah Restaurant\nOrder: ${payLine}\nCustomer Name: ${name}\nCustomer Phone: ${phone}\nArea Name: ${area}\nBuilding Name: ${building}\nRoom / Villa Number: ${room || "N/A"}\nInstructions / Note: ${noteText || "None"}${userLocationLink ? '\nMap Location Pin:\n' + userLocationLink : ''}`;
+      
+  
   // 1. Customer ke phone ki memory me sirf LAST ONE order save karega
   const lastOrderObj = { orderId, timeNow, name, phone, fullAddr, itemsList, subTotal, gst, grandTotal, payment: selectedPayment, noteText };
   localStorage.setItem("dairah_customer_last_order", JSON.stringify(lastOrderObj));

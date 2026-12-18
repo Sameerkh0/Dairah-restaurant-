@@ -294,7 +294,7 @@
     <script>
     const RESTAURANT_WHATSAPP = "971558107469";
     const RESTAURANT_NAME = "Dairah Restaurant";
-    const DELIVERY_FEE = 0;
+    const DELIVERY_FEE = 2;
     const GST_RATE = 0.05;
 
         const menuData = [
@@ -543,7 +543,9 @@
       }
     }
       
-    function placeOrder() {
+    let cancelTimerInterval = null;
+
+function placeOrder() {
   const name = document.getElementById("custName").value.trim();
   const phone = document.getElementById("custPhone").value.trim();
   const area = document.getElementById("custArea").value.trim();
@@ -575,19 +577,22 @@
   const orderId = Math.floor(1000 + Math.random() * 9000);
   const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const fullAddr = `${area}, ${building}${room ? ', Room/Villa: ' + room : ''}`;
+
   const payLine = selectedPayment === "COD"
     ? `💵 CASH ON DELIVERY (Collect AED ${grandTotal})`
     : `💳 PAID ONLINE / CARD (AED ${grandTotal})`;
   const delLine = DELIVERY_FEE === 0 ? "FREE" : `AED ${DELIVERY_FEE}`;
 
   const msg = `New Order - Dairah Restaurant (#${orderId})\nOrder Type: Home Delivery\nPayment: ${selectedPayment === "COD" ? "💵 CASH ON DELIVERY (COD)" : "💳 CARD / ONLINE"}\n\n${itemsList}\nSubtotal: AED ${subTotal}\nGST (5%): AED ${gst}\nDelivery Charge: ${delLine}\nGrand Total: AED ${grandTotal}\n\n========================\n🛵 RIDER DELIVERY SLAB\n========================\nRestaurant Name: Dairah Restaurant\nOrder: ${payLine}\nCustomer Name: ${name}\nCustomer Phone: ${phone}\nArea Name: ${area}\nBuilding Name: ${building}\nRoom / Villa Number: ${room || "N/A"}\nInstructions / Note: ${noteText || "None"}${userLocationLink ? '\nMap Location Pin:\n' + userLocationLink : ''}`;
-      
-  
-  // 1. Customer ke phone ki memory me sirf LAST ONE order save karega
-  const lastOrderObj = { orderId, timeNow, name, phone, fullAddr, itemsList, subTotal, gst, grandTotal, payment: selectedPayment, noteText };
+
+  const readyAfterSec = 300 + Math.floor(Math.random() * 120);
+  const lastOrderObj = {
+    orderId, timeNow, placedAt: Date.now(), readyAfterSec,
+    cancelled: false, tgMsgId: null, name, phone, fullAddr,
+    itemsList, subTotal, gst, grandTotal, payment: selectedPayment, noteText
+  };
   localStorage.setItem("dairah_customer_last_order", JSON.stringify(lastOrderObj));
 
-  // 2. Direct Telegram Bot API Send (Exact URL)
   const btn = document.getElementById("placeOrderBtn");
   btn.innerText = "⏳ Sending Order...";
   btn.disabled = true;
@@ -596,10 +601,19 @@
   const TG_CHAT  = "-1006034701691";
   const TG_HOST  = "https://" + "api.telegram.org" + "/bot";
   const tgUrl    = TG_HOST + TG_TOKEN + "/sendMessage?chat_id=" + TG_CHAT + "&text=" + encodeURIComponent(msg);
-      
- 
-  const sender = new Image();
-  sender.src = tgUrl;
+
+  fetch(tgUrl)
+    .then(r => r.json())
+    .then(res => {
+      if (res && res.ok && res.result && res.result.message_id) {
+        lastOrderObj.tgMsgId = res.result.message_id;
+        localStorage.setItem("dairah_customer_last_order", JSON.stringify(lastOrderObj));
+      }
+    })
+    .catch(() => {
+      const fallbackImg = new Image();
+      fallbackImg.src = tgUrl;
+    });
 
   setTimeout(() => {
     btn.disabled = false;
@@ -607,11 +621,61 @@
     updateCartUI();
     renderMenu();
     closeCart();
+    updateLiveOrderBanner();
     openLastOrderModal(true);
   }, 600);
 }
 
-function openLastOrderModal(isNew = false) {
+function updateLiveOrderBanner() {
+  const data = JSON.parse(localStorage.getItem("dairah_customer_last_order") || "null");
+  let floatBar = document.getElementById("floatingLiveOrderBar");
+
+  if (!data || data.cancelled) {
+    if (floatBar) floatBar.remove();
+    return;
+  }
+
+  const elapsedSec = Math.floor((Date.now() - (data.placedAt || 0)) / 1000);
+  const readyLimit = data.readyAfterSec || 330;
+
+  if (elapsedSec > 1500) {
+    if (floatBar) floatBar.remove();
+    return;
+  }
+
+  const isReady = elapsedSec >= readyLimit;
+  const canCancel = elapsedSec < 120;
+
+  const statusHtml = isReady
+    ? `<span style="background:#dcfce7;color:#14532d;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800;">✅ Order Ready!</span>`
+    : `<span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800;">👨‍🍳 Preparing Order...</span>`;
+
+  const rightBtnHtml = canCancel
+    ? `<button onclick="event.stopPropagation(); cancelCustomerOrder();" style="background:#dc2626;color:#fff;border:none;padding:7px 11px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;">❌ Cancel (${120 - elapsedSec}s)</button>`
+    : `<span style="font-size:11px;font-weight:800;color:#156634;background:#e8f5ec;padding:6px 10px;border-radius:10px;">View Slip ›</span>`;
+
+  if (!floatBar) {
+    floatBar = document.createElement("div");
+    floatBar.id = "floatingLiveOrderBar";
+    floatBar.style.cssText = "position:fixed;top:10px;left:12px;right:12px;z-index:9990;max-width:460px;margin:0 auto;";
+    document.body.appendChild(floatBar);
+  }
+
+  floatBar.innerHTML = `
+    <div onclick="openLastOrderModal(false)" style="background:#ffffff;border:1.5px solid #156634;border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,0.14);cursor:pointer;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div style="margin-bottom:4px;">${statusHtml}</div>
+          <div style="font-size:12px;color:#374151;font-weight:800;">Order #${data.orderId} • AED ${data.grandTotal}</div>
+        </div>
+        <div>${rightBtnHtml}</div>
+      </div>
+      <div style="text-align:center;font-size:10px;color:#6b7280;margin-top:6px;padding-top:5px;border-top:1px dashed #e5e7eb;font-weight:600;">Tap to View Full Receipt ›</div>
+    </div>
+  `;
+}
+      
+  function openLastOrderModal(isNew = false) {
   const data = JSON.parse(localStorage.getItem("dairah_customer_last_order") || "null");
   if (!data) {
     alert("Abhi tak koi order save nahi hai!");
@@ -625,9 +689,20 @@ function openLastOrderModal(isNew = false) {
     document.body.appendChild(modal);
   }
   modal.style.display = "flex";
+
+  const elapsedSec = Math.floor((Date.now() - (data.placedAt || 0)) / 1000);
+  const canCancel = !data.cancelled && elapsedSec < 120;
+
+  let bannerHtml = "";
+  if (data.cancelled) {
+    bannerHtml = '<div style="background:#fee2e2;color:#991b1b;padding:10px;border-radius:12px;text-align:center;font-weight:800;margin-bottom:12px;">❌ Order Cancelled & Removed from Kitchen</div>';
+  } else if (isNew) {
+    bannerHtml = '<div style="background:#dcfce7;color:#14532d;padding:10px;border-radius:12px;text-align:center;font-weight:800;margin-bottom:12px;">✅ Order Sent to Dairah Kitchen!</div>';
+  }
+
   modal.innerHTML = `
     <div style="background:#fff;width:100%;max-width:380px;border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,0.2);">
-      ${isNew ? '<div style="background:#dcfce7;color:#14532d;padding:10px;border-radius:12px;text-align:center;font-weight:800;margin-bottom:12px;">✅ Order Sent to Dairah Kitchen!</div>' : ''}
+      ${bannerHtml}
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #ccc;padding-bottom:8px;margin-bottom:10px;">
         <strong style="font-size:16px;color:#156634;">🧾 Last Order #${data.orderId}</strong>
         <span style="font-size:12px;color:#666;">${data.timeNow}</span>
@@ -639,13 +714,63 @@ function openLastOrderModal(isNew = false) {
         <div style="display:flex;justify-content:space-between;"><span>VAT (5%):</span><span>AED ${data.gst}</span></div>
         <div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px;color:#156634;margin-top:4px;"><span>Grand Total (${data.payment}):</span><span>AED ${data.grandTotal}</span></div>
       </div>
-      <button onclick="document.getElementById('lastOrderModal').style.display='none'" style="width:100%;margin-top:14px;background:#156634;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;">Close Receipt</button>
+      ${canCancel ? `<button id="cancelOrderBtn" onclick="cancelCustomerOrder()" style="width:100%;margin-top:12px;background:#dc2626;color:#fff;border:none;padding:11px;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;">❌ Cancel Order (${120 - elapsedSec}s left)</button>` : ''}
+      <button onclick="closeLastOrderModal()" style="width:100%;margin-top:10px;background:#156634;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;">Close Receipt</button>
     </div>
   `;
+
+  if (cancelTimerInterval) clearInterval(cancelTimerInterval);
+  if (canCancel) {
+    cancelTimerInterval = setInterval(() => {
+      const left = 120 - Math.floor((Date.now() - data.placedAt) / 1000);
+      const cBtn = document.getElementById("cancelOrderBtn");
+      if (!cBtn) return clearInterval(cancelTimerInterval);
+      if (left <= 0) {
+        cBtn.remove();
+        clearInterval(cancelTimerInterval);
+      } else {
+        cBtn.innerText = `❌ Cancel Order (${left}s left)`;
+      }
+    }, 1000);
+  }
 }
+
+function closeLastOrderModal() {
+  if (cancelTimerInterval) clearInterval(cancelTimerInterval);
+  const modal = document.getElementById("lastOrderModal");
+  if (modal) modal.style.display = "none";
+}
+
+function cancelCustomerOrder() {
+  const data = JSON.parse(localStorage.getItem("dairah_customer_last_order") || "null");
+  if (!data || data.cancelled) return;
+  if (!confirm("Kya aap sach me ye order cancel karna chahte hain?")) return;
+
+  data.cancelled = true;
+  localStorage.setItem("dairah_customer_last_order", JSON.stringify(data));
+  updateLiveOrderBanner();
+
+  const TG_TOKEN = "9282284525:AAHsllCj74GEstx6aMbqqbuCcUzj5zy28-8";
+  const TG_CHAT  = "-1006034701691";
+  const TG_HOST  = "https://" + "api.telegram.org" + "/bot";
+
+  if (data.tgMsgId) {
+    const delUrl = TG_HOST + TG_TOKEN + "/deleteMessage?chat_id=" + TG_CHAT + "&message_id=" + data.tgMsgId;
+    const delImg = new Image();
+    delImg.src = delUrl;
+  }
+
+  const cancelMsg = `❌ Order #${data.orderId} (${data.name} - AED ${data.grandTotal}) Cancelled by Customer & Slip Removed.`;
+  const alertImg = new Image();
+  alertImg.src = TG_HOST + TG_TOKEN + "/sendMessage?chat_id=" + TG_CHAT + "&text=" + encodeURIComponent(cancelMsg);
+
+  openLastOrderModal(false);
+}
+
+updateLiveOrderBanner();
+setInterval(updateLiveOrderBanner, 1000);
       
-
-
+  
     loadSavedAddress();
     checkBreakfastTime();
     renderMenu();

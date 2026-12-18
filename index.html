@@ -401,10 +401,7 @@ function isPhonePromoLocked(phone = "", codeToCheck = "") {
   if (!activeCode || target !== activeCode) return false;
 
   const lockState = JSON.parse(localStorage.getItem("tastro_active_promo_lock") || "null");
-  if (!lockState || lockState.code !== activeCode) {
-    // Naya code issue ho gaya hai, purana lock ignore karo
-    return false;
-  }
+  if (!lockState || lockState.code !== activeCode) return false;
 
   if (lockState.localUsed) return true;
   if ((lockState.devices || []).includes(CURRENT_DEVICE_ID)) return true;
@@ -441,10 +438,11 @@ function initPromoBox() {
   const box = document.getElementById("tastroPromoBox");
   if (!box) return;
 
-  const targetCode = PROMO_CODE.trim().toUpperCase();
+  const sysMode = String(PROMO_SYSTEM || "").trim().toUpperCase();
+  const targetCode = String(PROMO_CODE || "").trim().toUpperCase();
   const autoPct = getPercentFromCode(targetCode);
 
-  if (PROMO_SYSTEM.toUpperCase() !== "ON" || !targetCode || autoPct <= 0) {
+  if (sysMode !== "ON" || !targetCode || autoPct <= 0) {
     box.style.display = "none";
     activePromoPercent = 0;
     activePromoDiscount = 0;
@@ -452,7 +450,6 @@ function initPromoBox() {
     return;
   }
 
-  // Agar index.html mein code badal gaya hai toh purana lock turant clear kar do
   const prevLock = JSON.parse(localStorage.getItem("tastro_active_promo_lock") || "null");
   if (prevLock && prevLock.code !== targetCode) {
     localStorage.removeItem("tastro_active_promo_lock");
@@ -465,6 +462,7 @@ function initPromoBox() {
   const input = document.getElementById("promoInput");
   const msg = document.getElementById("promoStatusMsg");
   const btn = document.getElementById("promoApplyBtn");
+  if (!input || !msg || !btn) return;
 
   if (isPhonePromoLocked("", targetCode)) {
     input.value = "";
@@ -484,19 +482,21 @@ function initPromoBox() {
 
   input.disabled = false;
   btn.disabled = false;
-  if (!appliedPromoCode || appliedPromoCode !== targetCode) {
+  if (appliedPromoCode !== targetCode) {
     input.value = targetCode;
     applyPromoCode(true);
   }
 }
 
 function applyPromoCode(isAuto = false) {
-  if (PROMO_SYSTEM.toUpperCase() !== "ON") return;
+  if (String(PROMO_SYSTEM || "").trim().toUpperCase() !== "ON") return;
   const input = document.getElementById("promoInput");
   const msg = document.getElementById("promoStatusMsg");
   const btn = document.getElementById("promoApplyBtn");
+  if (!input || !msg || !btn) return;
+
   const enteredCode = input.value.trim().toUpperCase();
-  const targetCode = PROMO_CODE.trim().toUpperCase();
+  const targetCode = String(PROMO_CODE || "").trim().toUpperCase();
   const autoPct = getPercentFromCode(targetCode);
 
   if (enteredCode !== targetCode || autoPct <= 0) {
@@ -504,6 +504,7 @@ function applyPromoCode(isAuto = false) {
     activePromoPercent = 0;
     activePromoDiscount = 0;
     btn.innerText = "Apply";
+    btn.style.background = "#156634";
     msg.style.background = "#fee2e2";
     msg.style.color = "#b91c1c";
     msg.innerHTML = "❌ Invalid Promo Code";
@@ -527,6 +528,11 @@ function applyPromoCode(isAuto = false) {
   msg.innerHTML = `🎉 <b>${activePromoPercent}% OFF</b> (${targetCode}) applied automatically!`;
   if (!isAuto && typeof updateCartUI === "function") updateCartUI();
 }
+
+// Cart khulte hi aur load hote hi Promo Box ko auto-sync karna
+document.addEventListener("DOMContentLoaded", initPromoBox);
+setTimeout(initPromoBox, 300);
+  
       
       
 

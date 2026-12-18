@@ -650,7 +650,7 @@ function initPromoBox() {
 
 
 
-    function openCart() { document.getElementById("cartScreen").classList.add("open"); }
+    function openCart() { document.getElementById("cartScreen").classList.add("open"); initPromoBox(); }
     function closeCart() { document.getElementById("cartScreen").classList.remove("open"); }
 
     function selectPayment(method, el) {
@@ -744,8 +744,12 @@ function placeOrder() {
     itemsList += `${qty}x ${item.dishName} (${item.label}) - AED ${tot}\n`;
   });
 
-  const gst = Math.round(subTotal * GST_RATE);
-  const grandTotal = subTotal + gst + DELIVERY_FEE;
+  activePromoDiscount = (PROMO_SYSTEM.toUpperCase() === "ON" && appliedPromoCode && !isPhonePromoLocked(phone))
+  ? Math.round((subTotal * activePromoPercent) / 100)
+  : 0;
+  const discountedSub = subTotal - activePromoDiscount;
+  const gst = Math.round(discountedSub * GST_RATE);
+  const grandTotal = discountedSub + gst + DELIVERY_FEE;
   const noteText = (document.getElementById("orderNotes").value || "").trim();
   const orderId = Math.floor(1000 + Math.random() * 9000);
   const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -765,7 +769,11 @@ function placeOrder() {
     itemsList, subTotal, gst, grandTotal, payment: selectedPayment, noteText
   };
   localStorage.setItem("dairah_customer_last_order", JSON.stringify(lastOrderObj));
-
+  if (activePromoDiscount > 0) {
+    lockPhonePromo(phone);
+  }
+  
+  
   const btn = document.getElementById("placeOrderBtn");
   btn.innerText = "⏳ Sending Order...";
   btn.disabled = true;

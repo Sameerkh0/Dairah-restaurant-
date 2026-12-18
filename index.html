@@ -1104,7 +1104,21 @@ function openMyOrdersPage() {
     }, 1000);
   }
 }
-
+// 4-Second Auto-Refresh for Ready, On The Way & Delivered
+if (!window.tastroOrderAutoRefresh) {
+  window.tastroOrderAutoRefresh = setInterval(() => {
+    const modal = document.getElementById("lastOrderModal");
+    if (modal && modal.style.display !== "none") {
+      syncTelegramButtonClicks().then(updated => {
+        if (updated) {
+          openLastOrderModal(false);
+        }
+      });
+    }
+  }, 4000);
+}
+      
+      
 function openLastOrderModal(isNew = false) {
   if (!isNew) {
     openMyOrdersPage();

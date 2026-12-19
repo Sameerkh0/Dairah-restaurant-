@@ -1003,7 +1003,9 @@ function switchAddrMode(mode) {
      
   if (document.getElementById("saveAddrCheck").checked) {
     localStorage.setItem("dairah_saved_addr", JSON.stringify({ name, phone, area, building, room }));
-    loadSavedAddress();
+   const keepLocLink = userLocationLink;
+  loadSavedAddress();
+  userLocationLink = keepLocLink;
   }
 
   let itemsList = "", subTotal = 0;

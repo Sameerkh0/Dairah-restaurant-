@@ -862,52 +862,42 @@ function switchAddrMode(mode) {
   document.getElementById("tabNew").classList.toggle("active", !s);
 }
 
-        function setFinalLocation(lat, lng, msg) {
+            function setFinalLocation(lat, lng) {
             const btn = document.getElementById("gpsBtn");
             const domain = ["www", "google", "com"].join(".");
             userLocationLink = `https://${domain}/maps?q=${lat},${lng}`;
             if (btn) {
                 btn.classList.add("saved");
-                btn.innerText = msg || "✅ Location Attached";
+                btn.innerText = "✅ Exact GPS Pin Attached!";
             }
         }
 
-        function getLiveLocation(onDone) {
+        function getLiveLocation() {
             const btn = document.getElementById("gpsBtn");
             if (window.AndroidNativeGPS) {
                 const c = window.AndroidNativeGPS.getCoords();
                 if (c && c.includes(",")) {
                     const p = c.split(",");
-                    setFinalLocation(p[0], p[1], "✅ Exact GPS Pin Attached!");
-                    if (onDone) onDone();
+                    setFinalLocation(p[0], p[1]);
                     return;
                 }
             }
-            if (cachedLat && cachedLng) {
-                setFinalLocation(cachedLat, cachedLng, "✅ Location Attached");
-                if (onDone) onDone();
-                return;
-            }
             if (!navigator.geolocation) {
-                if (btn) btn.innerText = "📍 Attach Live Location Pin";
-                if (onDone) onDone();
+                if (btn) btn.innerText = "📍 Share Live GPS Location";
                 return;
             }
             if (btn) btn.innerText = "⏳ Detecting Location...";
             navigator.geolocation.getCurrentPosition(
                 function(pos) {
-                    setFinalLocation(pos.coords.latitude, pos.coords.longitude, "✅ Exact GPS Pin Attached!");
-                    if (onDone) onDone();
+                    setFinalLocation(pos.coords.latitude, pos.coords.longitude);
                 },
-                function(err) {
+                function() {
                     navigator.geolocation.getCurrentPosition(
                         function(pos2) {
-                            setFinalLocation(pos2.coords.latitude, pos2.coords.longitude, "✅ Location Pin Attached!");
-                            if (onDone) onDone();
+                            setFinalLocation(pos2.coords.latitude, pos2.coords.longitude);
                         },
-                        function(err2) {
-                            if (btn) btn.innerText = "📍 Attach Live Location Pin";
-                            if (onDone) onDone();
+                        function() {
+                            if (btn) btn.innerText = "📍 Share Live GPS Location";
                         },
                         { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
                     );
@@ -915,6 +905,7 @@ function switchAddrMode(mode) {
                 { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
             );
         }
+      
                 function syncLiveGPS() {
             if (window.AndroidNativeGPS && typeof window.AndroidNativeGPS.getCoords === "function") {
                 const c = window.AndroidNativeGPS.getCoords();
@@ -1038,7 +1029,7 @@ function switchAddrMode(mode) {
   const delLine = DELIVERY_FEE === 0 ? "FREE" : `AED ${DELIVERY_FEE}`;
 
     const promoSlipLine = activePromoDiscount > 0 ? `\n🎟️ Promo (${appliedPromoCode} - ${activePromoPercent}%): -AED ${activePromoDiscount}\n📱 Device ID: ${CURRENT_DEVICE_ID}` : "";
-    const msg = `New Order - Dairah Restaurant (#${orderId})\nOrder Type: Home Delivery\nPayment: ${selectedPayment === "COD" ? "💵 CASH ON DELIVERY (COD)" : "💳 CARD / ONLINE"}\n\n${itemsList}Subtotal: AED ${subTotal}${promoSlipLine}\nGST (5%): AED ${gst}\nDelivery Charge: ${delLine}\nGrand Total: AED ${grandTotal}\n\n========================\n🛵 RIDER DELIVERY SLAB\n========================\nRestaurant Name: Dairah Restaurant\nOrder: ${payLine}\nCustomer Name: ${name}\nCustomer Phone: ${phone}\nArea Name: ${area}\nBuilding Name: ${building}\nRoom / Villa Number: ${room || "N/A"}\nInstructions / Note: ${noteText || "None"}\nMap Location Pin:\n${userLocationLink || "GPS Permission Blocked by Browser"}`;
+    const msg = `New Order - Dairah Restaurant (#${orderId})\nOrder Type: Home Delivery\nPayment: ${selectedPayment === "COD" ? "💵 CASH ON DELIVERY (COD)" : "💳 CARD / ONLINE"}\n\n${itemsList}Subtotal: AED ${subTotal}${promoSlipLine}\nGST (5%): AED ${gst}\nDelivery Charge: ${delLine}\nGrand Total: AED ${grandTotal}\n\n========================\n🛵 RIDER DELIVERY SLAB\n========================\nRestaurant Name: Dairah Restaurant\nOrder: ${payLine}\nCustomer Name: ${name}\nCustomer Phone: ${phone}\nArea Name: ${area}\nBuilding Name: ${building}\nRoom / Villa Number: ${room || "N/A"}\nInstructions / Note: ${noteText || "None"}${userLocationLink ? "\nMap Location Pin:\n" + userLocationLink : ""}`;
      
      
   const readyAfterSec = 300 + Math.floor(Math.random() * 120);

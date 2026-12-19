@@ -915,6 +915,19 @@ function switchAddrMode(mode) {
                 { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
             );
         }
+        window.addEventListener("load", function() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(pos) {
+                        cachedLat = pos.coords.latitude;
+                        cachedLng = pos.coords.longitude;
+                        if (!userLocationLink) setFinalLocation(cachedLat, cachedLng, "✅ Exact GPS Pin Attached!");
+                    },
+                    function() {},
+                    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+                );
+            }
+        });
       
     function toggleChip(btn, text) {
       const box = document.getElementById("orderNotes");
@@ -1004,7 +1017,7 @@ function switchAddrMode(mode) {
   const delLine = DELIVERY_FEE === 0 ? "FREE" : `AED ${DELIVERY_FEE}`;
 
     const promoSlipLine = activePromoDiscount > 0 ? `\n🎟️ Promo (${appliedPromoCode} - ${activePromoPercent}%): -AED ${activePromoDiscount}\n📱 Device ID: ${CURRENT_DEVICE_ID}` : "";
-    const msg = `New Order - Dairah Restaurant (#${orderId})\nOrder Type: Home Delivery\nPayment: ${selectedPayment === "COD" ? "💵 CASH ON DELIVERY (COD)" : "💳 CARD / ONLINE"}\n\n${itemsList}Subtotal: AED ${subTotal}${promoSlipLine}\nGST (5%): AED ${gst}\nDelivery Charge: ${delLine}\nGrand Total: AED ${grandTotal}\n\n========================\n🛵 RIDER DELIVERY SLAB\n========================\nRestaurant Name: Dairah Restaurant\nOrder: ${payLine}\nCustomer Name: ${name}\nCustomer Phone: ${phone}\nArea Name: ${area}\nBuilding Name: ${building}\nRoom / Villa Number: ${room || "N/A"}\nInstructions / Note: ${noteText || "None"}\nMap Location Pin:\n${userLocationLink || "https://" + ["www", "google", "com"].join(".") + "/maps/search/?api=1&query=" + encodeURIComponent(area + " " + building + " Dubai")}`;
+    const msg = `New Order - Dairah Restaurant (#${orderId})\nOrder Type: Home Delivery\nPayment: ${selectedPayment === "COD" ? "💵 CASH ON DELIVERY (COD)" : "💳 CARD / ONLINE"}\n\n${itemsList}Subtotal: AED ${subTotal}${promoSlipLine}\nGST (5%): AED ${gst}\nDelivery Charge: ${delLine}\nGrand Total: AED ${grandTotal}\n\n========================\n🛵 RIDER DELIVERY SLAB\n========================\nRestaurant Name: Dairah Restaurant\nOrder: ${payLine}\nCustomer Name: ${name}\nCustomer Phone: ${phone}\nArea Name: ${area}\nBuilding Name: ${building}\nRoom / Villa Number: ${room || "N/A"}\nInstructions / Note: ${noteText || "None"}\nMap Location Pin:\n${userLocationLink || "https://" + ["www", "google", "com"].join(".") + "/maps?q=" + encodeURIComponent(area + " " + building + " Dubai")}`;
      
      
   const readyAfterSec = 300 + Math.floor(Math.random() * 120);
@@ -1042,7 +1055,8 @@ function switchAddrMode(mode) {
       ]
     ]
   });
-  const tgUrl = TG_HOST + TG_TOKEN + "/sendMessage?chat_id=" + TG_CHAT + "&text=" + encodeURIComponent(msg) + "&reply_markup=" + encodeURIComponent(tgReplyMarkup);
+   const tgUrl = TG_HOST + TG_TOKEN + "/sendMessage?chat_id=" + TG_CHAT + "&text=" + encodeURIComponent(msg) + "&reply_markup=" + encodeURIComponent(tgReplyMarkup) + "&disable_web_page_preview=true";
+     
      
   fetch(tgUrl)
     

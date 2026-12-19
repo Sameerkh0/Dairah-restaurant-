@@ -968,7 +968,7 @@ function setFinalLocation(lat, lng) {
 
     const promoSlipLine = activePromoDiscount > 0 ? `\n🎟️ Promo (${appliedPromoCode} - ${activePromoPercent}%): -AED ${activePromoDiscount}\n📱 Device ID: ${CURRENT_DEVICE_ID}` : "";
     const msg = `New Order - Dairah Restaurant (#${orderId})\nOrder Type: Home Delivery\nPayment: ${selectedPayment === "COD" ? "💵 CASH ON DELIVERY (COD)" : "💳 CARD / ONLINE"}\n\n${itemsList}Subtotal: AED ${subTotal}${promoSlipLine}\nGST (5%): AED ${gst}\nDelivery Charge: ${delLine}\nGrand Total: AED ${grandTotal}\n\n========================\n🛵 RIDER DELIVERY SLAB\n========================\nRestaurant Name: Dairah Restaurant\nOrder: ${payLine}\nCustomer Name: ${name}\nCustomer Phone: ${phone}\nArea Name: ${area}\nBuilding Name: ${building}\nRoom / Villa Number: ${room || "N/A"}\nInstructions / Note: ${noteText || "None"}\nMap Location Pin:\n${userLocationLink || "https://google.com" + encodeURIComponent(area + " " + building + " Dubai")}`;
-
+     
      
   const readyAfterSec = 300 + Math.floor(Math.random() * 120);
   const lastOrderObj = {

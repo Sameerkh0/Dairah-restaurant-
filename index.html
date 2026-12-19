@@ -828,35 +828,50 @@ if (typeof updateCartUI === "function") {
     }
 
     function loadSavedAddress() {
-      const saved = JSON.parse(localStorage.getItem("dairah_saved_addr") || "null");
-      if (saved && saved.name) {
-        document.getElementById("addrTabs").style.display = "flex";
-        document.getElementById("dispName").innerText = saved.name;
-        document.getElementById("dispPhone").innerText = saved.phone;
-        document.getElementById("dispFullAddr").innerText = `${saved.area}, ${saved.building}, Room/Villa: ${saved.room}`;
-        document.getElementById("custName").value = saved.name;
-        document.getElementById("custPhone").value = saved.phone;
-        document.getElementById("custArea").value = saved.area;
-        document.getElementById("custBuilding").value = saved.building;
-        document.getElementById("custRoom").value = saved.room;
-        switchAddrMode("saved");
-      } else { document.getElementById("addrTabs").style.display = "none"; switchAddrMode("new"); }
-    }
+  const saved = JSON.parse(localStorage.getItem("dairah_saved_addr") || "null");
+  // Cart khulte waqt Location hamesha reset rahegi jab tak customer khud tap na kare!
+  userLocationLink = "";
+  const gpsBtn = document.getElementById("gpsBtn");
+  if (gpsBtn) {
+    gpsBtn.classList.remove("saved");
+    gpsBtn.innerText = "📍 Attach Live Location Pin";
+  }
 
-    function switchAddrMode(mode) {
-      const s = mode === "saved";
-      document.getElementById("savedAddrCard").style.display = s ? "flex" : "none";
-      document.getElementById("newAddrForm").style.display = s ? "none" : "block";
-      document.getElementById("tabSaved").classList.toggle("active", s);
-      document.getElementById("tabNew").classList.toggle("active", !s);
-    }
-          function setFinalLocation(lat, lng) {
-      const btn = document.getElementById("gpsBtn");
-      const domain = ["www", "google", "com"].join(".");
-      userLocationLink = window.location.protocol + "//" + domain + "/maps?q=" + lat + "," + lng;
-      btn.classList.add("saved");
-      btn.innerText = "✅ Location Attached";
-    }
+  if (saved && saved.name) {
+    document.getElementById("addrTabs").style.display = "flex";
+    document.getElementById("dispName").innerText = saved.name;
+    document.getElementById("dispPhone").innerText = saved.phone;
+    document.getElementById("dispFullAddr").innerText = `${saved.area}, ${saved.building}, Room/Villa: ${saved.room}`;
+    document.getElementById("custName").value = saved.name;
+    document.getElementById("custPhone").value = saved.phone;
+    document.getElementById("custArea").value = saved.area;
+    document.getElementById("custBuilding").value = saved.building;
+    document.getElementById("custRoom").value = saved.room;
+    switchAddrMode("saved");
+  } else {
+    document.getElementById("addrTabs").style.display = "none";
+    switchAddrMode("new");
+  }
+}
+
+function switchAddrMode(mode) {
+  const s = mode === "saved";
+  document.getElementById("savedAddrCard").style.display = s ? "flex" : "none";
+  document.getElementById("newAddrForm").style.display = s ? "none" : "block";
+  document.getElementById("tabSaved").classList.toggle("active", s);
+  document.getElementById("tabNew").classList.toggle("active", !s);
+}
+
+function setFinalLocation(lat, lng) {
+  const btn = document.getElementById("gpsBtn");
+  const domain = ["www", "google", "com"].join(".");
+  userLocationLink = `${window.location.protocol}//${domain}/maps?q=${lat},${lng}`;
+  if (btn) {
+    btn.classList.add("saved");
+    btn.innerText = "✅ Location Attached";
+  }
+}
+      
 
     function getLiveLocation() {
       const btn = document.getElementById("gpsBtn");

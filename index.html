@@ -765,20 +765,30 @@ if (typeof updateCartUI === "function") {
         }
       });
 
-      const bar = document.getElementById("floatingCart");
-      if (bar) {
-        if (totalItems > 0) {
-          bar.style.display = "flex";
-          bar.classList.add("show");
-          document.getElementById("cartSummaryText").innerText = `🛒 ${totalItems} Item${totalItems > 1 ? 's' : ''} | AED ${subTotal}`;
-         const navBadge = document.getElementById("navCartBadge");
-          if (navBadge) { navBadge.innerText = totalItems; navBadge.style.display = totalItems > 0 ? "flex" : "none"; }
-          } else {
-          bar.style.display = "none";
-          bar.classList.remove("show");
-          closeCart();
-        }
-      }
+      const navBadge = document.getElementById("navCartBadge") || document.querySelector(".nav-badge, .cart-badge, #cartBadge");
+      if (navBadge) {
+      if (totalItems > 0) {
+      navBadge.innerText = totalItems;
+      navBadge.style.display = "flex";
+    } else {
+      navBadge.innerText = "0";
+      navBadge.style.display = "none";
+    }
+  }
+
+  const bar = document.getElementById("floatingCartBar");
+  if (bar) {
+    if (totalItems > 0) {
+      bar.style.display = "flex";
+      bar.classList.add("show");
+      document.getElementById("cartSummaryText").innerText = `${totalItems} Item${totalItems > 1 ? "s" : ""} | AED ${subTotal}`;
+    } else {
+      bar.style.display = "none";
+      bar.classList.remove("show");
+      closeCart();
+    }
+  }
+      
 
         activePromoDiscount = (PROMO_SYSTEM.toUpperCase() === "ON" && appliedPromoCode && !isPhonePromoLocked())
     ? Math.round((subTotal * activePromoPercent) / 100)

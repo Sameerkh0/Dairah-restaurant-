@@ -872,13 +872,14 @@ function switchAddrMode(mode) {
             }
         }
 
-        function getLiveLocation() {
+                function getLiveLocation(cb) {
             const btn = document.getElementById("gpsBtn");
             if (window.AndroidNativeGPS) {
                 const c = window.AndroidNativeGPS.getCoords();
                 if (c && c.includes(",")) {
                     const p = c.split(",");
                     setFinalLocation(p[0], p[1]);
+                    if (typeof cb === "function") cb();
                     return;
                 }
             }
@@ -890,11 +891,13 @@ function switchAddrMode(mode) {
             navigator.geolocation.getCurrentPosition(
                 function(pos) {
                     setFinalLocation(pos.coords.latitude, pos.coords.longitude);
+                    if (typeof cb === "function") cb();
                 },
                 function() {
                     navigator.geolocation.getCurrentPosition(
                         function(pos2) {
                             setFinalLocation(pos2.coords.latitude, pos2.coords.longitude);
+                            if (typeof cb === "function") cb();
                         },
                         function() {
                             if (btn) btn.innerText = "📍 Share Live GPS Location";
@@ -904,7 +907,7 @@ function switchAddrMode(mode) {
                 },
                 { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
             );
-        }
+                }
       
                 function syncLiveGPS() {
             if (window.AndroidNativeGPS && typeof window.AndroidNativeGPS.getCoords === "function") {
@@ -993,8 +996,8 @@ function switchAddrMode(mode) {
     return;
   }
         if (!userLocationLink) {
-            getLiveLocation(function() { if (userLocationLink) placeOrder(); });
-            if (!userLocationLink) { setTimeout(function() { if (!userLocationLink) { userLocationLink = "none"; placeOrder(); } }, 2500); return; }
+         getLiveLocation(function() { if (userLocationLink) placeOrder(); });
+         if (!userLocationLink) { setTimeout(function() { if (!userLocationLink) { userLocationLink = "none"; placeOrder(); } }, 12000); return; }
         }
         if (userLocationLink === "none") userLocationLink = "";
      
@@ -1029,9 +1032,8 @@ function switchAddrMode(mode) {
   const delLine = DELIVERY_FEE === 0 ? "FREE" : `AED ${DELIVERY_FEE}`;
 
    const promoSlipLine = activePromoDiscount > 0 ? `\n🎟️ Promo (${appliedPromoCode} - ${activePromoPercent}%): -AED ${activePromoDiscount}\n📱 Device ID: ${CURRENT_DEVICE_ID}` : "";
-   const mapLine = (userLocationLink && userLocationLink !== "none") ? `\nMap Location Pin: ${userLocationLink}` : "";
    let msg = `New Order - Dairah Restaurant (#${orderId})\nOrder Type: Home Delivery\nPayment: ${selectedPayment === "COD" ? "💵 CASH ON DELIVERY (COD)" : "💳 CARD / ONLINE"}\n\n${itemsList}Subtotal: AED ${subTotal}${promoSlipLine}\nGST (5%): AED ${gst}\nDelivery Charge: ${delLine}\nGrand Total: AED ${grandTotal}\n\n========================\n🛵 RIDER DELIVERY SLAB\n========================\nRestaurant Name: Dairah Restaurant\nOrder: ${payLine}\nCustomer Name: ${name}\nCustomer Phone: ${phone}\nArea Name: ${area}\nBuilding Name: ${building}\nRoom / Villa Number: ${room || "N/A"}\nInstructions / Note: ${noteText || "None"}${userLocationLink ? "\nMap Location Pin:\n" + userLocationLink : ""}`;
-   msg += mapLine; 
+   
      
   const readyAfterSec = 300 + Math.floor(Math.random() * 120);
   const lastOrderObj = {

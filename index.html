@@ -461,14 +461,17 @@ function initPromoBox() {
 
   box.style.display = "block";
   const badge = document.getElementById("promoBadgeText");
-  if (badge) badge.innerText = `1ST ORDER ${autoPct}% OFF`;
+  if (badge) badge.innerText = `UP TO ${autoPct}% OFF`;
 
   const input = document.getElementById("promoInput");
   const msg = document.getElementById("promoStatusMsg");
   const btn = document.getElementById("promoApplyBtn");
   if (!input || !msg || !btn) return;
 
+  // Agar customer ne is phone par ye code pehle use kar liya hai
   if (isPhonePromoLocked("", targetCode)) {
+    box.style.background = "#ffffff";
+    box.style.border = "1px solid #e2e8f0";
     input.value = "";
     input.disabled = true;
     input.placeholder = "Offer Already Used on This Phone";
@@ -484,16 +487,38 @@ function initPromoBox() {
     return;
   }
 
-  input.disabled = false;
-  btn.disabled = false;
-  if (appliedPromoCode !== targetCode) {
-    input.value = targetCode;
-    applyPromoCode(true);
+  // Agar customer ne abhi-abhi code type karke Apply kiya hai toh green state banaye rakho
+  if (appliedPromoCode === targetCode && activePromoPercent > 0) {
+    box.style.background = "#f0fdf4";
+    box.style.border = "1.5px dashed #1B5E3A";
+    btn.disabled = false;
+    btn.innerText = "Applied ✓";
+    btn.style.background = "#1B5E3A";
+    msg.style.background = "#dcfce7";
+    msg.style.color = "#166534";
+    msg.innerHTML = `🎉 <b>${activePromoPercent}% OFF</b> (${targetCode}) applied!`;
+    return;
   }
+
+  // Default Clean White State (Khali input + Apply button)
+  box.style.background = "#ffffff";
+  box.style.border = "1px solid #e2e8f0";
+  input.disabled = false;
+  if (input.value.trim().toUpperCase() === targetCode && !appliedPromoCode) {
+    input.value = "";
+  }
+  input.placeholder = "Enter Promo Code";
+  btn.disabled = false;
+  btn.innerText = "Apply";
+  btn.style.background = "#1B5E3A";
+  msg.style.background = "#f8fafc";
+  msg.style.color = "#64748b";
+  msg.innerHTML = "Enter promo code from offer banner for instant discount";
 }
 
 function applyPromoCode(isAuto = false) {
   if (String(PROMO_SYSTEM || "").trim().toUpperCase() !== "ON") return;
+  const box = document.getElementById("tastroPromoBox");
   const input = document.getElementById("promoInput");
   const msg = document.getElementById("promoStatusMsg");
   const btn = document.getElementById("promoApplyBtn");
@@ -503,12 +528,16 @@ function applyPromoCode(isAuto = false) {
   const targetCode = String(PROMO_CODE || "").trim().toUpperCase();
   const autoPct = getPercentFromCode(targetCode);
 
-  if (enteredCode !== targetCode || autoPct <= 0) {
+  if (!enteredCode || enteredCode !== targetCode || autoPct <= 0) {
     appliedPromoCode = "";
     activePromoPercent = 0;
     activePromoDiscount = 0;
+    if (box) {
+      box.style.background = "#ffffff";
+      box.style.border = "1px solid #e2e8f0";
+    }
     btn.innerText = "Apply";
-    btn.style.background = "#156634";
+    btn.style.background = "#1B5E3A";
     msg.style.background = "#fee2e2";
     msg.style.color = "#b91c1c";
     msg.innerHTML = "❌ Invalid Promo Code";
@@ -523,15 +552,22 @@ function applyPromoCode(isAuto = false) {
     return;
   }
 
+  // Sahi code dalne par Green + Applied ✓
   appliedPromoCode = targetCode;
   activePromoPercent = autoPct;
+  if (box) {
+    box.style.background = "#f0fdf4";
+    box.style.border = "1.5px dashed #1B5E3A";
+  }
   btn.innerText = "Applied ✓";
   btn.style.background = "#1B5E3A";
   msg.style.background = "#dcfce7";
   msg.style.color = "#166534";
-  msg.innerHTML = `🎉 <b>${activePromoPercent}% OFF</b> (${targetCode}) applied automatically!`;
+  msg.innerHTML = `🎉 <b>${activePromoPercent}% OFF</b> (${targetCode}) applied!`;
   if (!isAuto && typeof updateCartUI === "function") updateCartUI();
 }
+      
+
 
 // Cart khulte hi aur load hote hi Promo Box ko auto-sync karna
 document.addEventListener("DOMContentLoaded", initPromoBox);
